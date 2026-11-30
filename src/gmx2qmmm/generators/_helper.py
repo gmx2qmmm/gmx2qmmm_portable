@@ -160,10 +160,10 @@ def get_coordinates_linkatoms_angstrom(array_xyzq, list_atoms_qm, list_atoms_m1,
 
     #   Calculate The Linkatom Coordinates
     count = 0
-    for index_m1 in list_atoms_linkpairs:
+    for atom_pair in list_atoms_linkpairs:
         list_coordinates_linkatom = []
-        array_coordinates_atom_qm = array_xyzq[index_m1[0]-1][:3]
-        array_coordinates_atom_m1 = array_xyzq[index_m1[1]-1][:3]
+        array_coordinates_atom_qm = array_xyzq[atom_pair[0]-1][:3]
+        array_coordinates_atom_m1 = array_xyzq[atom_pair[1]-1][:3]
         array_vector_m1_qm = array_coordinates_atom_m1 - array_coordinates_atom_qm
 
         #   Scaling The M1-QM Vector
