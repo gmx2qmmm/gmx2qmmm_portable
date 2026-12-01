@@ -1276,26 +1276,3 @@ class GenerateTopology():
         self.make_large_top()
 
         return None
-
-
-    # def generate_top(self, sysargs):
-    #     # XX AJ this function is only called when file is called as main, adapt this function later
-    #     basedir = os.path.dirname(os.path.abspath(__file__))
-    #     top = sysargs[1]
-    #     qmatoms = sysargs[2]
-    #     outname = sysargs[3]
-    #     flaglist = sysargs[4]
-    #     m1list = sysargs[5]
-    #     qmatomlist = prep_pcf.read_qmatom_list(qmatoms)
-    #     mollist = make_pcf.readmols(top)
-    #     includelist = make_pcf.getincludelist(top, pathinfo)
-    #     molfindlist = get_molfindlist(mollist, top, includelist)
-    #     make_large_top()
-
-
-
-
-    if __name__ == "__main__":
-        import sys
-
-        # generate_top(sys.argv)
