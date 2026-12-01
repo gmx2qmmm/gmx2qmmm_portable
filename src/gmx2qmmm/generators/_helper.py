@@ -1,9 +1,9 @@
-from collections.abc import Iterable
+from collections.abc import Iterable, Iterator
 
 import numpy as np
 
 
-def _flatten(x):
+def _flatten(x: Iterable) -> Iterator:
 
     '''
     ------------------------------ \\
@@ -28,7 +28,7 @@ def _flatten(x):
         else:
             yield from _flatten(e)
 
-def create_dict(label, info):
+def create_dict(label: list, info: list) -> dict:
 
     '''
     ------------------------------ \\
@@ -51,7 +51,7 @@ def create_dict(label, info):
         out_dict[label[i]] = info[i]
     return out_dict
 
-def stepper(filename, step):
+def stepper(filename: str, step: int) -> str:
 
     '''
     ------------------------------ \\
@@ -91,7 +91,7 @@ def stepper(filename, step):
         return new_filename
 
 
-def make_xyzq(geo, chargevec):
+def make_xyzq(geo: list[float], chargevec: list[float]) -> np.ndarray:
 
     '''
     ------------------------------ \\
@@ -119,7 +119,13 @@ def make_xyzq(geo, chargevec):
         print("Error: Can't make XYZ-charge matrix. Maybe the number of atoms is different in the structure and the topology file ?!")
     return xyzq
 
-def get_coordinates_linkatoms_angstrom(array_xyzq, list_atoms_qm, list_atoms_m1, list_connectivity_topology, prev_scalefacs) -> list:
+def get_coordinates_linkatoms_angstrom(
+    array_xyzq: np.ndarray,
+    list_atoms_qm: list[int],
+    list_atoms_m1: list[int],
+    list_connectivity_topology: list[list[int]],
+    prev_scalefacs: list[list[float]],
+) -> list[list[float]]:
     '''
     ------------------------------ \\
     EFFECT: \\
@@ -178,7 +184,12 @@ def get_coordinates_linkatoms_angstrom(array_xyzq, list_atoms_qm, list_atoms_m1,
 
     return list_coordinates_linkatoms
 
-def filter_xyzq(xyzq, atom_list, coordinates=True, charges=True):
+def filter_xyzq(
+    xyzq: list[list[float]] | np.ndarray,
+    atom_list: list[int],
+    coordinates: bool = True,
+    charges: bool = True,
+) -> np.ndarray:
 
     '''
     ------------------------------ \\
@@ -206,7 +217,7 @@ def filter_xyzq(xyzq, atom_list, coordinates=True, charges=True):
     filtered_information = np.array(filtered_xyzq)[:, begin:end]
     return filtered_information
 
-def normalized_vector(vec):
+def normalized_vector(vec: list[float] | np.ndarray) -> np.ndarray:
 
     '''
     ------------------------------ \\
@@ -222,7 +233,7 @@ def normalized_vector(vec):
     '''
     return np.array(vec) / np.linalg.norm(np.array(vec))
 
-def mask_atoms(list_2d, list_atoms_2keep):
+def mask_atoms(list_2d: np.ndarray, list_atoms_2keep: list[int]) -> np.ndarray:
 
     '''
     ------------------------------ \\

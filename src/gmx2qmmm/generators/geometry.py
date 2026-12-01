@@ -18,6 +18,7 @@ from loguru import logger
 
 #   Imports From Custom Libraries
 from gmx2qmmm.generators._helper import filter_xyzq, _flatten
+from gmx2qmmm.types import StrPath
 
 
 #   // TODOS & NOTES //
@@ -25,7 +26,7 @@ from gmx2qmmm.generators._helper import filter_xyzq, _flatten
 #   - change 'make_xyzq' and 'make_xyzq_io' to be one function
 #   NOTE: For now I'm just randomly keeping functions regarding geometry stuff here. Sorting into a class later (AJ)
 
-def readg96(inp):
+def readg96(inp: StrPath) -> list[float]:
     '''
     ------------------------------
     EFFECT: \\
@@ -63,7 +64,7 @@ def readg96(inp):
                 break
     return coords
 
-def readgeo(inp):
+def readgeo(inp: StrPath) -> list[float]:
     coords = []
     n_a = 0
     with open(inp) as ifile:
@@ -98,7 +99,7 @@ def readgeo(inp):
                 break
     return coords
 
-def make_xyzq(geo, chargevec):
+def make_xyzq(geo: list[float], chargevec: list[float]) -> np.ndarray:
     xyzq=np.zeros((len(chargevec),4))
     try:
         xyzq[:,0]=geo[0::3]
@@ -109,7 +110,7 @@ def make_xyzq(geo, chargevec):
         print("Error: Can't make XYZ-charge matrix. Maybe the number of atoms is different in the structure and the topology file ?!")
     return xyzq
 
-def make_xyzq_io(geo, chargevec, outerlist):
+def make_xyzq_io(geo: list[float], chargevec: list[float], outerlist: list[int]) -> np.ndarray:
     xyzq=np.zeros((len(chargevec),4))
     try:
         xyzq[:,0]=geo[0::3]
@@ -122,9 +123,19 @@ def make_xyzq_io(geo, chargevec, outerlist):
         print("Error: Can't make XYZ-charge matrix. Maybe the number of atoms is different in the structure and the topology file ?!")
     return xyzq
 
-def propagate_dispvec(propagator, xyzq, all_forces, float_force_max, stepsize, curr_step, scan_flag=False, scan_atoms=[]):
+def propagate_dispvec(
+    propagator: str,
+    xyzq: list[np.ndarray] | None,
+    all_forces: list[np.ndarray],
+    float_force_max: float,
+    stepsize: float | str,
+    curr_step: int,
+    scan_flag: bool = False,
+    scan_atoms: list[int] = [],
+) -> np.ndarray | list:
     # XX AJ xyzq is only used in scan and BFGS, I will only do that later
-    dispvec = []
+    #TODO: DGA: One should return either a list or np.array. Currently it depends on the propagator.
+    dispvec: np.ndarray | list = []
     total_force=all_forces[-1]
     # last_forces=all_forces[-2]
     # if scan_flag :
@@ -184,7 +195,8 @@ def propagate_dispvec(propagator, xyzq, all_forces, float_force_max, stepsize, c
         # )
 
     elif propagator == "BFGS":
-        pass    # XX AJ will do BFGS in the end
+        raise NotImplementedError("BFGS propagator is not implemented yet. Use STEEP or CONJGRAD.")
+        # XX AJ will do BFGS in the end
         # logger.info("Propagate with BFGS method...\n")
         # coords = np.array(new_xyzq)[:, 0:3]
         # old_coords = np.array(xyzq)[:, 0:3]
@@ -210,18 +222,16 @@ def propagate_dispvec(propagator, xyzq, all_forces, float_force_max, stepsize, c
         # direc = direc.reshape(int(len(coords) / 3), 3)
         # displacement = np.array(direc)*float(stepsize)
         # dispvec = displacement.tolist()
-        dispvec *= 0.052917721
+        # dispvec *= 0.052917721
     return dispvec
 
-# def add_displacement_vector():
-
-def read_gmx_structure_header(file):
+def read_gmx_structure_header(file: StrPath) -> str:
     with open(file, 'r') as structure_file:
         header = ''.join([next(structure_file) for _ in range(4)])
 
     return header
 
-def read_gmx_structure_atoms(file):
+def read_gmx_structure_atoms(file: StrPath) -> list[str]:
     list_atom_information = []
     with open(file, 'r') as structure_file:
         for _ in range(4):
@@ -244,7 +254,7 @@ def read_gmx_structure_atoms(file):
 
     return list_atom_information
 
-def read_gmx_box_vectors(file):
+def read_gmx_box_vectors(file: StrPath) -> list[float]:
     with open(file, 'r') as structure_file:
         for line in structure_file:
             match = re.search(r"^BOX\s*\n", line, flags=re.MULTILINE)
@@ -272,7 +282,13 @@ def read_gmx_box_vectors(file):
                         break
     return list_vectors_box
 
-def write_g96(filename, header, atom_information, coordinates, box_vectors):
+def write_g96(
+    filename: StrPath,
+    header: str,
+    atom_information: list[str],
+    coordinates: list[list[float]] | np.ndarray,
+    box_vectors: list[float],
+) -> None:
     coordinates = np.array(coordinates)/10
     with open(filename, 'w') as str_file:
         str_file.write(header)

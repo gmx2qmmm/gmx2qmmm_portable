@@ -24,8 +24,10 @@ import numpy as np
 
 from gmx2qmmm.generators._helper import _flatten
 from gmx2qmmm.generators import sum_pcf_tm
+from gmx2qmmm.types import StrPath
+from typing import Any
 
-def uvec(vec):
+def uvec(vec: list[float] | np.ndarray) -> np.ndarray:
     '''
     ------------------------------ \\
     EFFECT: \\
@@ -40,7 +42,13 @@ def uvec(vec):
     '''
     return np.array(vec) / np.linalg.norm(np.array(vec))
 
-def create_corr_charges(m1coordsq, m2coordsqlist, disp_vec, disp_charge_vec, m2_nolist):
+def create_corr_charges(
+    m1coordsq: list[list[float]],
+    m2coordsqlist: list[list[list[float]]],
+    disp_vec: list[float] | np.ndarray,
+    disp_charge_vec: list[float],
+    m2_nolist: list[list],
+) -> np.ndarray:
     '''
     ------------------------------ \\
     EFFECT: \\
@@ -76,7 +84,12 @@ def create_corr_charges(m1coordsq, m2coordsqlist, disp_vec, disp_charge_vec, m2_
     corr_charge = np.array(corr_charge_list).reshape(-1, 4)
     return corr_charge
 
-def write_disp_charges(m1, m2coordsqlist, disp_vec, dispcharge):
+def write_disp_charges(
+    m1: list[float],
+    m2coordsqlist: list[list[float]],
+    disp_vec: list[float],
+    dispcharge: float,
+) -> list[list[float]]:
 
     '''
     ------------------------------ \\
@@ -141,7 +154,7 @@ def write_disp_charges(m1, m2coordsqlist, disp_vec, dispcharge):
         charge_list.append(chargeplus)
     return charge_list
 
-def make_new_field(m2coordsqlist,corr_charge_list):
+def make_new_field(m2coordsqlist: list[list[list[float]]], corr_charge_list: np.ndarray) -> list:
 
     '''
     ------------------------------ \\
@@ -168,7 +181,17 @@ def make_new_field(m2coordsqlist,corr_charge_list):
         new_field.append(element)
     return new_field
 
-def write_new_pcf(inp, out, m1line, m1, m2list, m2atoms, disp_vec, dispcharge, distrib_charge):
+def write_new_pcf(
+    inp: StrPath,
+    out: StrPath,
+    m1line: int,
+    m1: list[float],
+    m2list: list[int],
+    m2atoms: list[list[float]],
+    disp_vec: list[float],
+    dispcharge: float,
+    distrib_charge: float,
+) -> None:
     with open(inp) as ifile:
         ofile = open(out, "w")
         count = 0
@@ -191,7 +214,7 @@ def write_new_pcf(inp, out, m1line, m1, m2list, m2atoms, disp_vec, dispcharge, d
                             + "\n"
                         )
                         continue
-            match = re.search("\$end", line)
+            match = re.search(r"\$end", line)
             if match:
                 for i in range(0, len(m2list)):
                     # print m2atoms[i]
@@ -249,7 +272,13 @@ def write_new_pcf(inp, out, m1line, m1, m2list, m2atoms, disp_vec, dispcharge, d
                 ofile.write(line)
         ofile.close()
 
-def write_new_field_to_disk_listsonly(inp, ofilename, new_field, getlist, m2_nolist):
+def write_new_field_to_disk_listsonly(
+    inp: list[list],
+    ofilename: StrPath,
+    new_field: np.ndarray,
+    getlist: list[int],
+    m2_nolist: list[list],
+) -> None:
     '''
     ------------------------------
     EFFECT: \\
@@ -312,7 +341,13 @@ def write_new_field_to_disk_listsonly(inp, ofilename, new_field, getlist, m2_nol
     ofile.close()
 
 
-def write_new_field_to_disk(inp, ofilename, new_field, getlist, m2_nolist):
+def write_new_field_to_disk(
+    inp: StrPath,
+    ofilename: StrPath,
+    new_field: np.ndarray,
+    getlist: list[int],
+    m2_nolist: list[list],
+) -> None:
     ofile = open(ofilename, "w")
     count = 0
     m2list = np.array(m2_nolist).reshape(-1)
@@ -365,7 +400,7 @@ def write_new_field_to_disk(inp, ofilename, new_field, getlist, m2_nolist):
     ofile.close()
 
 
-def read_xyzq(inp, qline):
+def read_xyzq(inp: StrPath, qline: int | str) -> list[float]:
     xyzq = []
     with open(inp) as ifile:
         count = 0
@@ -392,7 +427,7 @@ def read_xyzq(inp, qline):
     return xyzq
 
 
-def get_qmlist(inp):
+def get_qmlist(inp: StrPath) -> list[list[float]]:
     xyz = []
     with open(inp) as ifile:
         for line in ifile:
@@ -412,15 +447,15 @@ def get_qmlist(inp):
     return xyz
 
 
-def get_m2vec(line, inp):
-    m2list = re.findall("\d+", line)
+def get_m2vec(line: str, inp: StrPath) -> tuple[list[str], list[list[float]]]:
+    m2list = re.findall(r"\d+", line)
     m2coordsq = []
     for i in range(0, len(m2list)):
         m2coordsq.append(read_xyzq(inp, m2list[i]))
     return m2list, m2coordsq
 
 
-def get_m2vec_fieldsonly(m2entry, pcf):
+def get_m2vec_fieldsonly(m2entry: list[int], pcf: list[list]) -> list[list]:
     '''extract m2 xyzq from pcf'''
     m2coordsq = []
     for i in range(0, len(m2entry)):
@@ -428,7 +463,7 @@ def get_m2vec_fieldsonly(m2entry, pcf):
     return m2coordsq
 
 
-def make_droplist(inp, m1line, m2list):
+def make_droplist(inp: StrPath, m1line: int, m2list: list[int]) -> list[int]:
     droplist = []
     count = 0
     with open(inp) as ifile:
@@ -441,7 +476,14 @@ def make_droplist(inp, m1line, m2list):
     return droplist
 
 
-def generate_charge_shift_fieldsonly(pcf, m1list, qmcoords, m2list, jobname, basedir):
+def generate_charge_shift_fieldsonly(
+    pcf: list[list],
+    m1list: list[int],
+    qmcoords: list[list[float]],
+    m2list: list[list[int]],
+    jobname: str,
+    basedir: StrPath,
+) -> None:
     '''
     ------------------------------
     EFFECT: \\
@@ -463,6 +505,7 @@ def generate_charge_shift_fieldsonly(pcf, m1list, qmcoords, m2list, jobname, bas
     ------------------------------
     '''
 
+    element: Any    # loop variable reused below for differently typed data
     getlist = m1list
     orgfield = []
     qmlist = qmcoords
@@ -513,10 +556,12 @@ def generate_charge_shift_fieldsonly(pcf, m1list, qmcoords, m2list, jobname, bas
         m2coordsqlist.append(m2coordsq)
 
     disp = 0.1
-    disp_vec = []
+    # TODO: DGA: This is a fix to silence mypy. disp_list changes its type later, which isn't good.
+    disp_list: list[float] = []
     for i in range(0, len(m2_nolist)):
         for j in range(0, len(m2_nolist[i])):
-            disp_vec.append(disp)
+            disp_list.append(disp)
+    disp_vec: list[float] | np.ndarray = disp_list
 
     corr_charge_list = create_corr_charges(
         m1coordsq, m2coordsqlist, disp_vec, disp_charge_vec, m2_nolist
@@ -535,7 +580,6 @@ def generate_charge_shift_fieldsonly(pcf, m1list, qmcoords, m2list, jobname, bas
         + (curr_sum[2] - target_sum[2]) * (curr_sum[2] - target_sum[2])
     )
     max_change_disp = disp
-    change_disp = []
     change_disp = np.array(disp_vec)
     startfac = 10.0
     v_opt_tracker = []
@@ -681,7 +725,7 @@ def generate_charge_shift_fieldsonly(pcf, m1list, qmcoords, m2list, jobname, bas
     write_new_field_to_disk_listsonly(pcf, outname, new_field, getlist, m2_nolist)
 
 
-def generate_charge_shift(syscmds):
+def generate_charge_shift(syscmds: list[str]) -> None:
     '''
     ------------------------------ \\
     EFFECT: \\
@@ -697,6 +741,7 @@ def generate_charge_shift(syscmds):
     NONE \\
     ------------------------------ \\
     '''
+    element: Any    # loop variable reused below for differently typed data
     basedir = os.path.dirname(os.path.abspath(__file__))
     inp = syscmds[1]
     m1list = syscmds[2]
@@ -747,10 +792,12 @@ def generate_charge_shift(syscmds):
 
     # initialize displacement
     disp = 0.1
-    disp_vec = []
+    # TODO: DGA: Another workaround to silence mypy
+    disp_list: list[float] = []
     for i in range(0, len(m2_nolist)):
         for j in range(0, len(m2_nolist[i])):
-            disp_vec.append(disp)
+            disp_list.append(disp)
+    disp_vec: list[float] | np.ndarray = disp_list
 
     corr_charge_list = create_corr_charges(
         m1coordsq, m2coordsqlist, disp_vec, disp_charge_vec, m2_nolist
@@ -771,7 +818,6 @@ def generate_charge_shift(syscmds):
     )
     # opt distances
     max_change_disp = disp
-    change_disp = []
     change_disp = np.array(disp_vec)
     startfac = 10.0
     v_opt_tracker = []

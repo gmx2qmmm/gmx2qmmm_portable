@@ -9,6 +9,7 @@ __date__ = '2024-08-20'
 
 #   Imports Of Existing Libraries
 import os
+import pathlib
 import numpy as np
 
 #   Imports From Existing Libraries
@@ -19,6 +20,9 @@ import numpy as np
 from gmx2qmmm.jobs.singlepoint import Singlepoint
 from gmx2qmmm.generators.geometry import propagate_dispvec
 from gmx2qmmm.generators._helper import mask_atoms
+from gmx2qmmm.generators.pcf import GeneratePCF
+from gmx2qmmm.generators.system import SystemInfo
+from gmx2qmmm.generators.topology import GenerateTopology
 
 #   // TODOS & NOTES //
 #   TODO:
@@ -31,7 +35,15 @@ class Optimisation():
     This Class Performs An Optimization
     '''
 
-    def __init__(self, dict_input_userparameters, class_system, class_topology, class_pcf, work_dir, base_dir) -> None:
+    def __init__(
+        self,
+        dict_input_userparameters: dict,
+        class_system: SystemInfo,
+        class_topology: GenerateTopology,
+        class_pcf: GeneratePCF,
+        work_dir: pathlib.Path,
+        base_dir: pathlib.Path,
+    ) -> None:
         '''
         ------------------------------ \\
         EFFECT: \\
@@ -91,7 +103,7 @@ class Optimisation():
             self.run_optimization_cycle()
 
 
-    def run_optimization_cycle(self):
+    def run_optimization_cycle(self) -> None:
 
         self.system.int_step_current += 1
 
@@ -119,7 +131,7 @@ class Optimisation():
         list_energies_new = [self.singlepoint.class_qm_job.qmenergy, self.singlepoint.class_mm_job.mmenergy, self.singlepoint.linkcorrenergy, self.singlepoint.total_energy]
         self.evaluate_step_steep(list_energies_new)
 
-    def evaluate_step_steep(self, list_energies_new):
+    def evaluate_step_steep(self, list_energies_new: list[float]) -> None:
         if list_energies_new[-1] > self.list_energies_all_steps[-1][-1]:
             #   Step Gets Rejected, Decrease Stepsize
             self.dict_input_userparameters['stepsize'] = float(self.dict_input_userparameters['stepsize']) * 0.2
@@ -160,7 +172,7 @@ class Optimisation():
 
             
 
-    def update_input_filenames(self):
+    def update_input_filenames(self) -> None:
         self.singlepoint.class_mm_job.groname = self.work_dir / str(self.dict_input_userparameters['jobname'] + "." + str(self.system.int_step_current) + ".g96")
         self.singlepoint.class_mm_job.tprname = self.work_dir / str(self.dict_input_userparameters['jobname'] + "." + str(self.system.int_step_current) + ".tpr")
         self.singlepoint.class_mm_job.trrname = self.work_dir / str(self.dict_input_userparameters['jobname'] + "." + str(self.system.int_step_current) + ".trr")
@@ -170,17 +182,17 @@ class Optimisation():
         self.singlepoint.class_mm_job.edrname = self.work_dir / str(self.dict_input_userparameters['jobname'] + "." + str(self.system.int_step_current) + ".edr")
         self.singlepoint.class_mm_job.edr_xvg_file = self.work_dir / (str(self.singlepoint.class_mm_job.edrname) + ".xvg")
 
-    def generate_displacement(self):
+    def generate_displacement(self) -> None:
         if self.dict_input_userparameters['jobtype'] == "SCAN" :
             pass # XX AJ add scan later
             # dispvec = propagate_dispvec(propagator, xyzq, new_xyzq, total_force, last_forces, stepsize, self.system.int_step_current, True, qmmmInputs.scan_atoms)
         else :
             dispvec = propagate_dispvec(self.dict_input_userparameters['propagator'], self.list_xyzq_all_steps, self.list_forces_all_steps, self.list_forces_max_all_steps[-1], self.dict_input_userparameters['stepsize'], self.system.int_step_current)
         #   Apply Displacement
-        list_xyzq_new = self.list_xyzq_all_steps[-1] + np.append(dispvec, np.zeros((len(dispvec),1)), axis=1)
+        list_xyzq_new = self.list_xyzq_all_steps[-1] + np.append(np.asarray(dispvec), np.zeros((len(dispvec),1)), axis=1)
         self.list_xyzq_all_steps.append(list_xyzq_new)
 
-    def remove_previous_files(self):
+    def remove_previous_files(self) -> None:
         os.remove(self.singlepoint.class_mm_job.trrname)
         os.remove(self.singlepoint.class_mm_job.tprname)
         os.remove(self.singlepoint.class_mm_job.gmxlogname)

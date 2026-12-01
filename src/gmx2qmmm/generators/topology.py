@@ -23,6 +23,7 @@ __date__ = "$15-May-2018 17:02:17$"  # During a rain storm
 import re
 import os
 import os.path
+import pathlib
 import numpy as np
 
 #   Imports From Existing Libraries
@@ -31,6 +32,9 @@ from loguru import logger
 #   Imports Of Custom Libraries
 
 #   Imports From Custom Libraries
+from gmx2qmmm.generators.system import SystemInfo
+from gmx2qmmm.types import StrPath
+from typing import Any
 
 #   // TODOS & NOTES //
 #   TODO:
@@ -43,7 +47,7 @@ class GenerateTopology():
     This class generates a new topology file
     '''
 
-    def __init__(self, input_dict, system, work_dir) -> None:
+    def __init__(self, input_dict: dict, system: SystemInfo, work_dir: pathlib.Path) -> None:
 
         '''
         ------------------------------ \\
@@ -65,11 +69,11 @@ class GenerateTopology():
         self.input_dict = input_dict
         self.work_dir = work_dir
         self.input_topology = self.work_dir / self.input_dict['topologyfile']
-        self.mmflaglist = [] # figure out what that variable exactly is later (empty list in example) XX AJ
+        self.mmflaglist: list = [] # figure out what that variable exactly is later (empty list in example) XX AJ
         self.qmmm_topology = self.work_dir / (input_dict['jobname'] + ".qmmm.top")
         self.generate_top_listsonly()
 
-    def find_ffnonbonded(self, includedata):
+    def find_ffnonbonded(self, includedata: list[str]) -> str:
 
         '''
         ------------------------------ \\
@@ -89,14 +93,14 @@ class GenerateTopology():
 
         ffnonbonded = ""
         for element in includedata:
-            match = re.search("ffnonbonded\.itp", element, flags=re.MULTILINE)
+            match = re.search(r"ffnonbonded\.itp", element, flags=re.MULTILINE)
             if match:
                 if os.path.isfile(element):
                     ffnonbonded = element
                     break
             else:
                 curr_dir = ""
-                curr_dir_list = re.findall("\S+/", element)
+                curr_dir_list = re.findall(r"\S+/", element)
                 for entry in curr_dir_list:
                     curr_dir += entry
                 new_ffnonbonded = str(curr_dir + "ffnonbonded.itp")
@@ -113,7 +117,7 @@ class GenerateTopology():
         return ffnonbonded
 
 
-    def get_mass(self, atomtype, ffnonbonded):
+    def get_mass(self, atomtype: str, ffnonbonded: StrPath) -> float:
 
         '''
         ------------------------------ \\
@@ -132,7 +136,7 @@ class GenerateTopology():
         ------------------------------ \\
         '''
 
-        matchstring = r"^\s*" + re.escape(atomtype) + "\s+\d+\s+(\d+\.\d+)"
+        matchstring = r"^\s*" + re.escape(atomtype) + r"\s+\d+\s+(\d+\.\d+)"
         mass = []
         with open(ffnonbonded) as ifile:
             for line in ifile:
@@ -144,7 +148,7 @@ class GenerateTopology():
         return minimal_mass
 
 
-    def get_molecule_topology(self, molecule_name):
+    def get_molecule_topology(self, molecule_name: str) -> str:
 
         '''
         ------------------------------ \\
@@ -195,7 +199,7 @@ class GenerateTopology():
         return foundtop
 
 
-    def get_all_molecule_topologies(self):
+    def get_all_molecule_topologies(self) -> list[list[str]]:
         # previous name "get_molfindlist"
 
         '''
@@ -224,7 +228,7 @@ class GenerateTopology():
         return molecule_topologies
 
 
-    def get_mollength(self):
+    def get_mollength(self) -> list[int]:
 
         '''
         ------------------------------ \\
@@ -285,7 +289,7 @@ class GenerateTopology():
         return mollength
 
 
-    def clean_exclusions(self, excludedata, number_of_atoms):
+    def clean_exclusions(self, excludedata: list[list], number_of_atoms: int) -> list[list[int]]:
 
         '''
         ------------------------------ \\
@@ -328,7 +332,7 @@ class GenerateTopology():
         return final_excludedata
 
 
-    def cleanagain_exclusions(self, excludedata): # used
+    def cleanagain_exclusions(self, excludedata: list[list[int]]) -> list[list[int]]: # used
 
         '''
         ------------------------------ \\
@@ -355,7 +359,7 @@ class GenerateTopology():
         return new_excludedata
 
 
-    def make_large_top(self):
+    def make_large_top(self) -> None:
 
         '''
         ------------------------------ \\
@@ -373,6 +377,9 @@ class GenerateTopology():
         ------------------------------ \\
         '''
 
+        # loop variables below are reused for differently typed data
+        element: Any
+        entry: Any
         mollength = self.get_mollength()
         red_molfindlist = []
         for entry in self.molfindlist:
@@ -719,7 +726,7 @@ class GenerateTopology():
                                                     )
                                                     if match:
                                                         break
-                                                    bondline = re.findall("\S+", line)
+                                                    bondline = re.findall(r"\S+", line)
                                                     if bondline:
                                                         bondline[0] = int(
                                                             bondline[0]
@@ -788,7 +795,7 @@ class GenerateTopology():
                                                     )
                                                     if match:
                                                         break
-                                                    pairline = re.findall("\S+", line)
+                                                    pairline = re.findall(r"\S+", line)
                                                     if pairline:
                                                         pairline[0] = int(
                                                             pairline[0]
@@ -857,7 +864,7 @@ class GenerateTopology():
                                                     )
                                                     if match:
                                                         break
-                                                    angleline = re.findall("\S+", line)
+                                                    angleline = re.findall(r"\S+", line)
                                                     if angleline:
                                                         angleline[0] = int(
                                                             angleline[0]
@@ -929,7 +936,7 @@ class GenerateTopology():
                                                     )
                                                     if match:
                                                         break
-                                                    dihedralline = re.findall("\S+", line)
+                                                    dihedralline = re.findall(r"\S+", line)
                                                     if dihedralline:
                                                         dihedralline[0] = int(
                                                             dihedralline[0]
@@ -1002,7 +1009,7 @@ class GenerateTopology():
                                                     )
                                                     if match:
                                                         break
-                                                    settleline = re.findall("\S+", line)
+                                                    settleline = re.findall(r"\S+", line)
                                                     if settleline:
                                                         settleline[0] = int(
                                                             settleline[0]
@@ -1068,7 +1075,7 @@ class GenerateTopology():
                                                     )
                                                     if match:
                                                         break
-                                                    excludeline = re.findall("\S+", line)
+                                                    excludeline = re.findall(r"\S+", line)
                                                     if excludeline:
                                                         for i in range(0, len(excludeline)):
                                                             excludeline[i] = int(
@@ -1197,7 +1204,7 @@ class GenerateTopology():
         return None
 
 
-    def make_gmx_index_file(self):
+    def make_gmx_index_file(self) -> None:
         # previous name "make_exclude_index"
 
         '''
@@ -1251,7 +1258,7 @@ class GenerateTopology():
         return None
 
 
-    def generate_top_listsonly(self):
+    def generate_top_listsonly(self) -> None:
 
         '''
         ------------------------------ \\

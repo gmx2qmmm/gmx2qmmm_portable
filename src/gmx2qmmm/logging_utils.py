@@ -11,9 +11,13 @@ __date__ = '2024-01-09'
 
 #   Imports Of Existing Libraries
 import datetime
-import os
+import pathlib
 
 #   Imports From Existing Libraries
+import numpy as np
+
+#   Imports From Custom Libraries
+from gmx2qmmm.types import StrPath
 
 
 #   // TODOS & NOTES //
@@ -50,7 +54,7 @@ class Logger():
 
 
     @staticmethod
-    def log_append(path_file_logging: os.path, str_info_to_log: str) -> None:
+    def log_append(path_file_logging: StrPath, str_info_to_log: str) -> None:
 
         '''
         ------------------------------ \\
@@ -83,7 +87,7 @@ class Logger():
 
 
     @staticmethod
-    def log_overwrite(path_file_logging, str_info_to_log: str) -> None:
+    def log_overwrite(path_file_logging: StrPath, str_info_to_log: str) -> None:
 
         '''
         ------------------------------ \\
@@ -123,7 +127,7 @@ class Output():
     '''
 
     #   // INIT //
-    def __init__(self, work_dir) -> None:
+    def __init__(self, work_dir: pathlib.Path) -> None:
         '''
         ------------------------------ \\
         EFFECT: \\
@@ -149,7 +153,14 @@ class Output():
         with open(self.forces_file, 'w') as oforces:
              oforces.write('')
 
-    def oenergy_append(self, int_step_current, qmenergy, mmenergy, linkcorrenergy, total_energy):
+    def oenergy_append(
+        self,
+        int_step_current: int,
+        qmenergy: float,
+        mmenergy: float,
+        linkcorrenergy: float,
+        total_energy: float,
+    ) -> None:
 
             '''
             ------------------------------ \\
@@ -170,7 +181,7 @@ class Output():
             with open(self.energy_file, 'a+') as oenergy:
                 oenergy.write(f"{int_step_current}\t{qmenergy:.6f}\t{mmenergy:.6f}\t{linkcorrenergy:.6f}\t{total_energy:.6f}\n")
 
-    def oforces_append(self, int_step_current, total_force):
+    def oforces_append(self, int_step_current: int, total_force: list[list[float]] | np.ndarray) -> None:
 
             '''
             ------------------------------ \\

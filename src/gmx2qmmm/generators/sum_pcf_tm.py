@@ -14,8 +14,10 @@ import sys
 
 import numpy as np
 
+from gmx2qmmm.types import StrPath
 
-def sum_pcf_tm(inp, x, y, z):
+
+def sum_pcf_tm(inp: StrPath, x: float | str, y: float | str, z: float | str) -> np.ndarray:
     base = [float(x), float(y), float(z)]
     sumvec = np.array([0.0, 0.0, 0.0])
     with open(inp) as ifile:
@@ -38,7 +40,7 @@ def sum_pcf_tm(inp, x, y, z):
     return sumvec
 
 
-def sum_pcf_tm_nofile(inp, x, y, z):
+def sum_pcf_tm_nofile(inp: list[list] | np.ndarray, x: float, y: float, z: float) -> np.ndarray:
     base = [float(x), float(y), float(z)]
     sumvec = np.array([0.0, 0.0, 0.0])
     for element in inp:
@@ -52,7 +54,7 @@ def sum_pcf_tm_nofile(inp, x, y, z):
     return sumvec
 
 
-def sum_pcf_tm_red(inp, x, y, z, atomlist):
+def sum_pcf_tm_red(inp: StrPath, x: float, y: float, z: float, atomlist: list[int]) -> np.ndarray:
     base = [float(x), float(y), float(z)]
     sumvec = np.array([0.0, 0.0, 0.0])
     count = 0

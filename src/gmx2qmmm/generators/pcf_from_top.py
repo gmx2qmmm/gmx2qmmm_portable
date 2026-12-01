@@ -18,8 +18,10 @@ import re
 import os
 import sys
 
+from gmx2qmmm.types import StrPath
 
-def checkformol(molname, inp):
+
+def checkformol(molname: str, inp: StrPath) -> bool:
     '''
     ------------------------------
     EFFECT: \\
@@ -58,7 +60,7 @@ def checkformol(molname, inp):
                 break
     return correct
 
-def getincludelist(inp, gmxtop_path):
+def getincludelist(inp: StrPath, gmxtop_path: StrPath) -> list[str]:
     '''
     ------------------------------
     EFFECT: \\
@@ -108,7 +110,7 @@ def getincludelist(inp, gmxtop_path):
                 toplist.extend(getincludelist(foundname, gmxtop_path))
     return toplist
 
-def readcharges(molvecentry, top, gmxtop_path):
+def readcharges(molvecentry: list[str], top: StrPath, gmxtop_path: StrPath) -> list[float]:
     '''
     ------------------------------
 \\
@@ -200,7 +202,7 @@ def readcharges(molvecentry, top, gmxtop_path):
         finalcvec.extend(cvec)
     return finalcvec
 
-def readg96(inp):
+def readg96(inp: StrPath) -> list[float]:
     '''
     ------------------------------
     EFFECT: \\
@@ -238,7 +240,7 @@ def readg96(inp):
                 break
     return coords
 
-def readgeo(inp):
+def readgeo(inp: StrPath) -> list[float]:
     coords = []
     n_a = 0
     with open(inp) as ifile:
@@ -273,7 +275,7 @@ def readgeo(inp):
                 break
     return coords
 
-def readmols(top):
+def readmols(top: StrPath) -> list[list[str]]:
     '''
     ------------------------------
     EFFECT: \\
@@ -316,7 +318,7 @@ def readmols(top):
                     exit(1)
     return mollist
 
-def read_numatoms(inp):
+def read_numatoms(inp: str) -> int:
     '''
     ------------------------------
     EFFECT: \\
@@ -333,11 +335,12 @@ def read_numatoms(inp):
     ------------------------------
     '''
 
-    file_info = open(inp, 'r')
     filetype = inp[-3:]
     if filetype == 'g96':
+        with open(inp, 'r') as file_info:
+            lines = file_info.readlines()
         pos_searched = False
-        for i, line in enumerate(file_info.readlines()):
+        for i, line in enumerate(lines):
             if 'POSITION' in line:
                 pos_start = i
                 pos_searched = True
@@ -346,13 +349,14 @@ def read_numatoms(inp):
                 pos_searched = False
         return pos_end - (pos_start + 1)
     elif filetype == 'gro':
-        file = open(inp, "r") #conf.gro changed SP
-        for i in range(2):
-            num = file.readline().split()
-        file.close()
+        with open(inp, "r") as file: #conf.gro changed SP
+            for i in range(2):
+                num = file.readline().split()
         return int(num[0])
+    else:
+        raise ValueError(f"Unsupported structure file type: {inp} (expected .g96 or .gro)")
 
-def makeout(coords, charges, name):
+def makeout(coords: list[float], charges: list[float], name: StrPath) -> None:
     ofile = open(name, "w")
     for i in range(0, len(charges)):
 
@@ -362,7 +366,7 @@ def makeout(coords, charges, name):
     ofile.close()
 
 
-def generate_pcf_from_top(gro, top, out, gmxtop_path):
+def generate_pcf_from_top(gro: str, top: StrPath, out: StrPath, gmxtop_path: StrPath) -> None:
     chargevec = []
     mollist = readmols(top)
     for element in mollist:

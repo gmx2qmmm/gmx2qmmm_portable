@@ -9,6 +9,7 @@ __date__ = "$15-May-2018 17:02:17$"  # During a rain storm
 
 #   Imports Of Existing Libraries
 import math
+import pathlib
 import numpy as np
 
 #   Imports From Existing Libraries
@@ -17,6 +18,8 @@ import numpy as np
 
 #   Imports From Custom Libraries
 from gmx2qmmm.generators._helper import filter_xyzq, normalized_vector, _flatten
+from gmx2qmmm.generators.system import SystemInfo
+from gmx2qmmm.generators.topology import GenerateTopology
 
 
 #   // TODOS & NOTES //
@@ -30,7 +33,13 @@ class GeneratePCF():
     XX
     '''
 
-    def __init__(self, input_dict, system, topology, work_dir) -> None:
+    def __init__(
+        self,
+        input_dict: dict,
+        system: SystemInfo,
+        topology: GenerateTopology,
+        work_dir: pathlib.Path,
+    ) -> None:
 
         '''
         ------------------------------ \\
@@ -58,7 +67,7 @@ class GeneratePCF():
 
         self.make_pcf()
 
-    def make_pcf(self):
+    def make_pcf(self) -> None:
 
         '''
         ------------------------------ \\
@@ -81,7 +90,7 @@ class GeneratePCF():
         new_field = self.generate_charge_shift_fieldsonly()
         self.write_new_field_to_disk_listsonly(new_field)
 
-    def eliminate_and_shift_to_m1(self):
+    def eliminate_and_shift_to_m1(self) -> list[list]:
         '''
         ------------------------------
         EFFECT: \\
@@ -98,7 +107,7 @@ class GeneratePCF():
         ------------------------------
         '''
 
-        updated_charges = []
+        updated_charges: list[list] = []
         curr_charge = float(0.0)
         for element in self.qm_xyzq:
             curr_charge += float(element[3])
@@ -125,7 +134,7 @@ class GeneratePCF():
 
         return updated_charges
 
-    def generate_charge_shift_fieldsonly(self):
+    def generate_charge_shift_fieldsonly(self) -> np.ndarray:
 
         '''
         ------------------------------
@@ -186,6 +195,7 @@ class GeneratePCF():
             m2coordsqlist.append(m2coordsqthing)
 
         disp = 0.1
+        disp_vec: list[float] | np.ndarray
         disp_vec = [disp for _ in range(len(self.system.list_atoms_m2)) for _ in range(len(self.system.list_atoms_m2[_]))]
 
         corr_charge_list = self.create_corr_charges(
@@ -205,7 +215,6 @@ class GeneratePCF():
             + (curr_sum[2] - target_sum[2]) * (curr_sum[2] - target_sum[2])
         )
         max_change_disp = disp
-        change_disp = []
         change_disp = np.array(disp_vec)
         startfac = 10.0
         v_opt_tracker = []
@@ -349,7 +358,7 @@ class GeneratePCF():
 
         return new_field
 
-    def sum_pcf_tm_nofile(self, inp, x, y, z):
+    def sum_pcf_tm_nofile(self, inp: list[list] | np.ndarray, x: float, y: float, z: float) -> np.ndarray:
 
         '''
         ------------------------------ \\
@@ -379,7 +388,7 @@ class GeneratePCF():
             sumvec += qdistvec
         return sumvec
 
-    def get_m2vec_fieldsonly(self, m2entry, pcf):
+    def get_m2vec_fieldsonly(self, m2entry: list[int], pcf: list[list]) -> list[list]:
 
         '''
         ------------------------------ \\
@@ -403,7 +412,14 @@ class GeneratePCF():
             m2coordsq.append(pcf[int(m2entry[i] - 1)].copy())
         return m2coordsq
 
-    def create_corr_charges(self, m1coordsq, m2coordsqlist, disp_vec, disp_charge_vec, m2_nolist):
+    def create_corr_charges(
+        self,
+        m1coordsq: list[list[float]],
+        m2coordsqlist: list[list[list[float]]],
+        disp_vec: list[float] | np.ndarray,
+        disp_charge_vec: list[float],
+        m2_nolist: list[list[int]],
+    ) -> np.ndarray:
         '''
         ------------------------------ \\
         EFFECT: \\
@@ -439,7 +455,13 @@ class GeneratePCF():
         corr_charge = np.array(corr_charge_list).reshape(-1, 4)
         return corr_charge
 
-    def write_disp_charges(self, m1, m2coordsqlist, disp_vec, dispcharge):
+    def write_disp_charges(
+        self,
+        m1: list[float],
+        m2coordsqlist: list[list[float]],
+        disp_vec: list[float],
+        dispcharge: float,
+    ) -> list[list[float]]:
 
         '''
         ------------------------------ \\
@@ -504,7 +526,7 @@ class GeneratePCF():
             charge_list.append(chargeplus)
         return charge_list
 
-    def make_new_field(self, m2coordsqlist,corr_charge_list):
+    def make_new_field(self, m2coordsqlist: list[list[list[float]]], corr_charge_list: np.ndarray) -> list:
 
         '''
         ------------------------------ \\
@@ -531,7 +553,7 @@ class GeneratePCF():
             new_field.append(element)
         return new_field
 
-    def write_new_field_to_disk_listsonly(self, new_field):
+    def write_new_field_to_disk_listsonly(self, new_field: np.ndarray) -> None:
         '''
         ------------------------------
         EFFECT: \\

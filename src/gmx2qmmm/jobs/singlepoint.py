@@ -8,6 +8,7 @@ __date__ = '2024-08-12'
 #   // IMPORTS //
 
 #   Imports Of Existing Libraries
+import pathlib
 import numpy as np
 
 #   Imports From Existing Libraries
@@ -20,6 +21,9 @@ from gmx2qmmm.jobs import mm, qm
 from gmx2qmmm.generators._helper import filter_xyzq, _flatten
 from gmx2qmmm.generators.geometry import read_gmx_structure_header, read_gmx_structure_atoms, read_gmx_box_vectors, write_g96
 from gmx2qmmm.generators.energies import GeneratorEnergies, GeneratorForces
+from gmx2qmmm.generators.pcf import GeneratePCF
+from gmx2qmmm.generators.system import SystemInfo
+from gmx2qmmm.generators.topology import GenerateTopology
 
 #   // TODOS & NOTES //
 #   TODO:
@@ -32,7 +36,15 @@ class Singlepoint():
     This Class Performs A Singlepoint Calculation
     '''
 
-    def __init__(self, input_dict, class_system, class_topology, class_pcf, work_dir, base_dir) -> None:
+    def __init__(
+        self,
+        input_dict: dict,
+        class_system: SystemInfo,
+        class_topology: GenerateTopology,
+        class_pcf: GeneratePCF,
+        work_dir: pathlib.Path,
+        base_dir: pathlib.Path,
+    ) -> None:
         '''
         ------------------------------ \\
         EFFECT: \\

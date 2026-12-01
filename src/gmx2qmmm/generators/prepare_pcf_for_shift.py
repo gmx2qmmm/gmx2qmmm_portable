@@ -22,7 +22,9 @@ import re
 import numpy as np
 import sys
 
-def get_bondpartners(connlist, target):
+from gmx2qmmm.types import StrPath
+
+def get_bondpartners(connlist: list[list[int]] | np.ndarray, target: int) -> list[int]:
     '''
     ------------------------------
     EFFECT: \\
@@ -40,7 +42,7 @@ def get_bondpartners(connlist, target):
     ------------------------------
     '''
 
-    partnerlist = []
+    partnerlist: list[int] = []
     for entry in connlist:
         found = False
 
@@ -59,7 +61,7 @@ def get_bondpartners(connlist, target):
     return partnerlist
 
 
-def identify_m2(qmlist, m1list, connlist):
+def identify_m2(qmlist: list[int], m1list: list[int], connlist: list[list[int]] | np.ndarray) -> list[list[int]]:
     '''
     ------------------------------
     EFFECT: \\
@@ -89,7 +91,7 @@ def identify_m2(qmlist, m1list, connlist):
     return m2list
 
 
-def identify_m1(qmlist, connlist):
+def identify_m1(qmlist: list[int], connlist: list[list[int]] | np.ndarray) -> list[int]:
     '''
     ------------------------------
     EFFECT: \\
@@ -107,7 +109,7 @@ def identify_m1(qmlist, connlist):
     ------------------------------
     '''
 
-    m1list = []
+    m1list: list[int] = []
     for element in qmlist:
         bondlist = get_bondpartners(connlist, element)
         for entry in bondlist:
@@ -118,17 +120,17 @@ def identify_m1(qmlist, connlist):
     return m1list
 
 
-def read_conn_list(inp):
+def read_conn_list(inp: StrPath) -> np.ndarray:
     connlist = []
     with open(inp) as ifile:
         for line in ifile:
-            connline = re.findall("\d+", line)
+            connline = re.findall(r"\d+", line)
             if connline:
                 connlist.append(connline)
     return np.array(connlist)
 
 
-def read_qmatom_list(inp):
+def read_qmatom_list(inp: StrPath) -> list[int]:
     '''
     ------------------------------
     EFFECT: \\
@@ -150,40 +152,40 @@ def read_qmatom_list(inp):
         for line in ifile:
             if "[" in line or "]" in line:
                 continue
-            atomlist = re.findall("\d+", line)
+            atomlist = re.findall(r"\d+", line)
             if atomlist:
                 for element in atomlist:
                     qmatomlist.append(element)
     sortedlist = sorted(np.array(qmatomlist).astype(int))
     return sortedlist
 
-def read_inner_list(inp):
+def read_inner_list(inp: StrPath) -> list[int]:
     innerlist = []
     with open(inp) as ifile:
         for line in ifile:
             if "[" in line or "]" in line:
                 continue
-            atomlist = re.findall("\d+", line)
+            atomlist = re.findall(r"\d+", line)
             if atomlist:
                 for element in atomlist:
                     innerlist.append(element)
     sortedlist = sorted(np.array(innerlist).astype(int))
     return sortedlist
 
-def read_outer_list(inp):
+def read_outer_list(inp: StrPath) -> list[int]:
     outerlist = []
     with open(inp) as ifile:
         for line in ifile:
             if "[" in line or "]" in line:
                 continue
-            atomlist = re.findall("\d+", line)
+            atomlist = re.findall(r"\d+", line)
             if atomlist:
                 for element in atomlist:
                     outerlist.append(element)
     sortedlist = sorted(np.array(outerlist).astype(int))
     return sortedlist
 
-def get_qmcoords(qmatoms, charges):
+def get_qmcoords(qmatoms: list[int], charges: list[list[float]] | np.ndarray) -> list[list[float]]:
     '''
     ------------------------------
     EFFECT: \\
@@ -213,7 +215,7 @@ def get_qmcoords(qmatoms, charges):
     return qmcoordlist
 
 
-def read_charge_list(inp):
+def read_charge_list(inp: StrPath) -> list[list[float]]:
     chargelist = []
     with open(inp) as ifile:
         for line in ifile:
@@ -233,7 +235,13 @@ def read_charge_list(inp):
     return chargelist
 
 
-def eliminate_and_shift_to_m1(qmatoms, charges, m1list, qmcharge, qmcoordsq):
+def eliminate_and_shift_to_m1(
+    qmatoms: list[int],
+    charges: list[list[float]] | np.ndarray,
+    m1list: list[int],
+    qmcharge: float | str,
+    qmcoordsq: list[list[float]],
+) -> list[list]:
     '''
     ------------------------------
     EFFECT: \\
@@ -254,7 +262,7 @@ def eliminate_and_shift_to_m1(qmatoms, charges, m1list, qmcharge, qmcoordsq):
     ------------------------------
     '''
 
-    updated_charges = []
+    updated_charges: list[list] = []
     curr_charge = float(0.0)
     for element in qmcoordsq:
         curr_charge += float(element[3])
@@ -281,7 +289,12 @@ def eliminate_and_shift_to_m1(qmatoms, charges, m1list, qmcharge, qmcoordsq):
     return updated_charges
 
 
-def prepare_pcf_for_shift_fieldsonly(charges, qmatomlist, qmcharge, connlist):
+def prepare_pcf_for_shift_fieldsonly(
+    charges: list[list[float]] | np.ndarray,
+    qmatomlist: list[int],
+    qmcharge: float | str,
+    connlist: list[list[int]] | np.ndarray,
+) -> tuple[list[list[float]], list[int], list[list[int]], list[list]]:
     '''
     ------------------------------
     EFFECT: \\
@@ -314,8 +327,15 @@ def prepare_pcf_for_shift_fieldsonly(charges, qmatomlist, qmcharge, connlist):
 
 
 def prepare_pcf_for_shift(
-    inp, qmatoms, qmcharge, connfile, qmcoords, m1file, m2file, outfile
-):
+    inp: StrPath,
+    qmatoms: StrPath,
+    qmcharge: float | str,
+    connfile: StrPath,
+    qmcoords: StrPath,
+    m1file: StrPath,
+    m2file: StrPath,
+    outfile: StrPath,
+) -> None:
     chargelist = np.array(read_charge_list(inp))
     qmatomlist = read_qmatom_list(qmatoms)
     connlist = read_conn_list(connfile)

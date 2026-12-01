@@ -5,7 +5,7 @@ import textwrap
 from gmx2qmmm.app import App
 
 
-def main():
+def main() -> None:
     """Main entry point"""
 
     parser = argparse.ArgumentParser(

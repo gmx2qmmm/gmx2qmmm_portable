@@ -24,6 +24,8 @@ from pathlib import Path
 #   Imports From Custom Libraries
 from gmx2qmmm.generators import geometry, pcf_from_top
 from gmx2qmmm.generators._helper import _flatten, get_coordinates_linkatoms_angstrom
+from gmx2qmmm.types import StrPath
+from typing import Any
 
 #   // TODOS & NOTES //
 #   TODO:
@@ -36,7 +38,7 @@ class SystemInfo():
     This Class Reads And Stores Information About The System
     '''
 
-    def __init__(self, input_dict, base_dir, work_dir) -> None:
+    def __init__(self, input_dict: dict, base_dir: Path, work_dir: Path) -> None:
 
         '''
         ------------------------------ \\
@@ -123,9 +125,12 @@ class SystemInfo():
         self.list_coordinates_linkatoms = get_coordinates_linkatoms_angstrom(self.array_xyzq_initial, self.list_atoms_qm, self.list_atoms_m1, self.list_connectivity_topology, [])
         self.linkcorrlist, self.list_atoms_q1, self.list_atoms_q2, self.list_atoms_q3, self.list_atoms_m3 = self.get_list_atoms_link()
 
+        #   Element names of all atoms. Filled in later.
+        self.list_atom_elements: list[str] = []
 
 
-    def read_atoms_list(self, file_input_atoms) -> list:
+
+    def read_atoms_list(self, file_input_atoms: StrPath) -> list[int]:
 
         '''
         ------------------------------ \\
@@ -143,7 +148,7 @@ class SystemInfo():
         ------------------------------ \\
         '''
 
-        list_atoms = []
+        list_atoms: list[int] = []
         with open(file_input_atoms, 'r') as atom_file:
             for line in atom_file:
 
@@ -151,13 +156,13 @@ class SystemInfo():
                 if "[" in line or "]" in line:
                     continue
 
-                atom_index_list = re.findall("\d+", line)
+                atom_index_list = re.findall(r"\d+", line)
                 if atom_index_list:
                     list_atoms.extend(map(int, atom_index_list))
         list_atoms = sorted(np.array(list_atoms).astype(int))
         return list_atoms
 
-    def read_molecules(self) -> list:
+    def read_molecules(self) -> list[list[str]]:
 
         '''
         ------------------------------ \\
@@ -185,7 +190,7 @@ class SystemInfo():
                     break
             if not bool_match:
                 #   TODO: turn into Logging
-                print('No "molecules" entry in ' + str(self.top) + " found. Exiting.")
+                print('No "molecules" entry in ' + str(self.top_file) + " found. Exiting.")
                 exit(1)
             for line in file_input:
                 # Skip All Comment Lines
@@ -206,7 +211,7 @@ class SystemInfo():
                         exit(1)
         return list_molecule
 
-    def readcharges(self, list_molecule_entry) -> list:
+    def readcharges(self, list_molecule_entry: list[str]) -> list[float]:
         '''
         ------------------------------ \\
         EFFECT: \\
@@ -285,7 +290,7 @@ class SystemInfo():
 
         return list_charges
 
-    def check_occurence_topology_molecule(self, molecule_name, topology_file) -> bool:
+    def check_occurence_topology_molecule(self, molecule_name: str, topology_file: StrPath) -> bool:
 
         '''
         ------------------------------ \\
@@ -326,7 +331,7 @@ class SystemInfo():
 
         return bool_occurence_molecule
 
-    def read_connectity_topology(self, topology_file) -> list:
+    def read_connectity_topology(self, topology_file: StrPath) -> list[list[int]]:
 
         '''
         ------------------------------ \\
@@ -357,7 +362,7 @@ class SystemInfo():
 
         return connectivity_list
 
-    def get_current_topology(self, molecule_name, topology_file) -> list:
+    def get_current_topology(self, molecule_name: str, topology_file: StrPath) -> StrPath:
 
         '''
         ------------------------------ \\
@@ -391,7 +396,7 @@ class SystemInfo():
 
         return str_current_topology
 
-    def get_mollength_direct(self, molecule_name, topology_file) -> list:
+    def get_mollength_direct(self, molecule_name: str, topology_file: StrPath) -> int:
 
         '''
         ------------------------------ \\
@@ -459,7 +464,7 @@ class SystemInfo():
                     break
         return mollength
 
-    def get_list_connectivity(self, offset, molecule_name, topology_file) -> list:
+    def get_list_connectivity(self, offset: int, molecule_name: str, topology_file: StrPath) -> list[list[int]]:
 
         '''
         ------------------------------ \\
@@ -479,7 +484,7 @@ class SystemInfo():
         ------------------------------ \\
         '''
 
-        connectivity_list = []
+        connectivity_list: list[list[int]] = []
         with open(topology_file) as ifile:
             for line in ifile:
                 match = re.search(r"^;", line, flags=re.MULTILINE)
@@ -549,7 +554,7 @@ class SystemInfo():
                     break
         return connectivity_list
 
-    def write_file_gromacs_highprec(self, gro_file) -> str:
+    def write_file_gromacs_highprec(self, gro_file: StrPath) -> str:
 
         '''
         ------------------------------ \\
@@ -601,7 +606,7 @@ class SystemInfo():
 
         return filename
 
-    def get_list_atoms_m1(self) -> list:
+    def get_list_atoms_m1(self) -> list[int]:
 
         '''
         ------------------------------ \\
@@ -619,7 +624,7 @@ class SystemInfo():
         ------------------------------ \\
         '''
 
-        m1list = []
+        m1list: list[int] = []
         for element in self.list_atoms_qm:
             bondlist = self.get_list_atoms_m1qm(element)
             for entry in bondlist:
@@ -629,7 +634,7 @@ class SystemInfo():
                     m1list.append(entry)
         return m1list
 
-    def get_list_atoms_m1qm(self, target) -> list:
+    def get_list_atoms_m1qm(self, target: int) -> list[int]:
 
         '''
         ------------------------------ \\
@@ -647,7 +652,7 @@ class SystemInfo():
         ------------------------------ \\
         '''
 
-        partnerlist = []
+        partnerlist: list[int] = []
         for entry in self.list_connectivity_topology:
             found = False
 
@@ -666,7 +671,7 @@ class SystemInfo():
 
         return partnerlist
 
-    def get_list_atoms_m2(self) -> list:
+    def get_list_atoms_m2(self) -> list[list[int]]:
 
         '''
         ------------------------------ \\
@@ -694,7 +699,9 @@ class SystemInfo():
             list_atoms_m2.append(m2line)
         return list_atoms_m2
 
-    def get_list_atoms_link(self) -> tuple:
+    def get_list_atoms_link(
+        self,
+    ) -> tuple[list[np.ndarray], list[int], list[list[int]], list[list[list[int]]], list[list[list[int]]]]:
         '''
         ------------------------------ \\
         EFFECT: \\
@@ -714,10 +721,14 @@ class SystemInfo():
         m3list: list -> List Of M3 Atom Indices \\
         ------------------------------ \\
         '''
+        # loop variables below are reused for differently typed data (ints, lists, arrays)
+        element: Any
+        entry: Any
+        stuff: Any
         linkcorrlist = []
         m3list = []
         m4list = []
-        q1list = []
+        q1list: list = []    # list of lists first, flattened to a list of atom indices below
         q2list = []
         q3list = []
         # get q1 and m2
@@ -884,7 +895,7 @@ class SystemInfo():
                 linkcorrlist.append(linkpairline)
             count += 1
         reshaped_linkcorrlist = np.array(list(_flatten(linkcorrlist))).reshape(-1, 2)
-        final_linkcorrlist = []
+        final_linkcorrlist: list[np.ndarray] = []
         for element in reshaped_linkcorrlist:
             found = False
             for i in range(0, len(final_linkcorrlist)):
@@ -905,7 +916,7 @@ class SystemInfo():
             m3list,
         )
 
-    def get_list_topologies(self, topology_input) -> list:
+    def get_list_topologies(self, topology_input: StrPath) -> list[str]:
 
         '''
         ------------------------------ \\
@@ -957,7 +968,7 @@ class SystemInfo():
                     toplist.extend(self.get_list_topologies(foundname))
         return toplist
 
-    def get_atoms(self, str_qmmm_topology) -> list:
+    def get_atoms(self, str_qmmm_topology: StrPath) -> list[str]:
 
         '''
         ------------------------------ \\
@@ -1049,5 +1060,5 @@ class SystemInfo():
                         exit(1)
         return atoms
 
-    def update_linkatom_coordinates(self):
+    def update_linkatom_coordinates(self) -> None:
         self.list_coordinates_linkatoms = get_coordinates_linkatoms_angstrom(self.array_xyzq_current, self.list_atoms_qm, self.list_atoms_m1, self.list_connectivity_topology, [])
