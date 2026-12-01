@@ -11,13 +11,8 @@ __date__ = '2024-03-25'
 import re
 import numpy as np
 
-#   Imports From Existing Libraries
-from loguru import logger
-
-#   Imports Of Custom Libraries
-
 #   Imports From Custom Libraries
-from gmx2qmmm.generators._helper import filter_xyzq, _flatten
+from gmx2qmmm.generators._helper import _flatten
 from gmx2qmmm.types import StrPath
 
 

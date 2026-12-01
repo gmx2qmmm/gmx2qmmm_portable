@@ -15,12 +15,8 @@ import numpy as np
 from importlib import resources
 import tempfile
 
-#   Imports From Existing Libraries
-from loguru import logger
-#   Imports Of Custom Libraries
-
 #   Imports From Custom Libraries
-from gmx2qmmm.generators._helper import filter_xyzq, _flatten
+from gmx2qmmm.generators._helper import _flatten
 from gmx2qmmm.generators.pcf import GeneratePCF
 from gmx2qmmm.generators.system import SystemInfo
 from gmx2qmmm.generators.topology import GenerateTopology
