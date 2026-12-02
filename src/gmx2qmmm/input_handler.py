@@ -9,6 +9,8 @@ from collections import defaultdict
 
 from loguru import logger
 
+from gmx2qmmm.types import StrPath
+
 #   TODO: Can we exchange this against a proper configuration file parser, preferably YAML?
 #   NOTE: This Is An Example Note
 
@@ -41,7 +43,7 @@ class FileReader():
 
 
     @staticmethod
-    def read_file(path_file_logging: str, str_filename_input: str) -> defaultdict:
+    def read_file(path_file_logging: StrPath | None, str_filename_input: StrPath) -> defaultdict:
 
         '''
         ------------------------------ \\
@@ -195,6 +197,8 @@ class FileReader():
                 "An error occured when trying to read the parameter file "
                 'We encountered a value mismatch. Please check the correctness of your input types!'
                 )
+
+            sys.exit(1)
 
 class Asserter:
 

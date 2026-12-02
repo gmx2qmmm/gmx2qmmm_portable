@@ -9,20 +9,15 @@ __date__ = '2024-09-19'
 
 #   Imports Of Existing Libraries
 import re
-import os
-import math
-import sqlite3
-import sys
+import pathlib
 import subprocess
 import numpy as np
 
-#   Imports From Existing Libraries
-from loguru import logger
-
-#   Imports Of Custom Libraries
-
 #   Imports From Custom Libraries
 from gmx2qmmm.generators.geometry import read_gmx_structure_header, read_gmx_structure_atoms, read_gmx_box_vectors, write_g96
+from gmx2qmmm.generators.pcf import GeneratePCF
+from gmx2qmmm.generators.system import SystemInfo
+from gmx2qmmm.generators.topology import GenerateTopology
 
 #   // TODOS & NOTES //
 #   TODO:
@@ -35,7 +30,14 @@ class MM():
     This Class Performs A Singlepoint Calculation
     '''
 
-    def __init__(self, input_dict, class_system, class_topology, class_pcf, work_dir) -> None:
+    def __init__(
+        self,
+        input_dict: dict,
+        class_system: SystemInfo,
+        class_topology: GenerateTopology,
+        class_pcf: GeneratePCF,
+        work_dir: pathlib.Path,
+    ) -> None:
         self.input_dict = input_dict
         self.system = class_system
         self.class_topology_qmmm = class_topology
@@ -66,7 +68,7 @@ class MM():
         self.edr_xvg_file = self.work_dir / (str(self.edrname) + ".xvg")
 
 
-    def make_gmx_inp(self):
+    def make_gmx_inp(self) -> None:
 
         '''
         ------------------------------ \\
@@ -111,7 +113,7 @@ class MM():
         subprocess.call(["rm", "mdout.mdp"])
 
 
-    def write_mdp(self):
+    def write_mdp(self) -> None:
 
         '''
         ------------------------------ \\
@@ -154,7 +156,7 @@ class MM():
                 "\nTcoupl              =  no\nenergygrps          =  QM\nenergygrp-excl = QM QM\nPcoupl              =  no\ngen_vel             =  no\n"
                 )
 
-    def run_gmx(self):
+    def run_gmx(self) -> None:
 
         '''
         ------------------------------ \\
@@ -197,7 +199,7 @@ class MM():
         # os.remove(self.outname)
 
 
-    def read_mm_energy(self):
+    def read_mm_energy(self) -> None:
 
         '''
         ------------------------------ \\
@@ -229,7 +231,7 @@ class MM():
                     break
         # logger.info(f"MM energy is {mmenergy:.4f} a.u..")
 
-    def call_mm_energy(self):
+    def call_mm_energy(self) -> None:
 
         '''
         ------------------------------ \\
@@ -268,7 +270,7 @@ class MM():
         p.communicate(input=b"11\n\n")
 
 
-    def read_mm_forces(self):
+    def read_mm_forces(self) -> None:
 
         '''
         ------------------------------ \\
@@ -300,7 +302,7 @@ class MM():
 
         with open(self.xvgname) as ifile:
             for line in ifile:
-                forcelist = re.findall("\S+", line)
+                forcelist = re.findall(r"\S+", line)
                 count = 0
                 mmforceline = []
                 for i in range(1, len(forcelist)):
@@ -313,7 +315,7 @@ class MM():
                 break  # read only one line
 
 
-    def call_mm_forces(self):
+    def call_mm_forces(self) -> None:
         prefix =  self.input_dict['gmxpath'] + self.input_dict['gmxcmd']
 
         p = subprocess.Popen(

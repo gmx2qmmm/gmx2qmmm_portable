@@ -2,7 +2,6 @@ import argparse
 import pathlib
 import shutil
 from datetime import datetime
-from typing import Optional
 
 from loguru import logger
 
@@ -31,7 +30,7 @@ class App:
     def __init__(
         self,
         parameters: StrPath,
-        logfile: Optional[StrPath] = None,
+        logfile: StrPath | None = None,
         loglevel: str = "DEBUG",
         work_dir: StrPath = ".",
     ) -> None:

@@ -1,9 +1,9 @@
-from collections.abc import Iterable
+from collections.abc import Iterable, Iterator
 
 import numpy as np
 
 
-def _flatten(x):
+def _flatten(x: Iterable) -> Iterator:
 
     '''
     ------------------------------ \\
@@ -28,98 +28,13 @@ def _flatten(x):
         else:
             yield from _flatten(e)
 
-def create_dict(label, info):
-
-    '''
-    ------------------------------ \\
-    EFFECT: \\
-    --------------- \\
-    XX \\
-    ------------------------------ \\
-    INPUT: \\
-    --------------- \\
-    NONE \\
-    ------------------------------ \\
-    RETURN: \\
-    --------------- \\
-    NONE \\
-    ------------------------------ \\
-    '''
-
-    out_dict = {}
-    for i in range(len(label)):
-        out_dict[label[i]] = info[i]
-    return out_dict
-
-def stepper(filename, step):
-
-    '''
-    ------------------------------ \\
-    EFFECT: \\
-    --------------- \\
-    XX \\
-    ------------------------------ \\
-    INPUT: \\
-    --------------- \\
-    NONE \\
-    ------------------------------ \\
-    RETURN: \\
-    --------------- \\
-    NONE \\
-    ------------------------------ \\
-    '''
-
-    """Move to more appropriate module"""
-    if step == 0:
-        return filename
-    elif filename[-4:] == ".g96":
-        return str(filename[:-4] + "." + str(step) + ".g96")
-    elif filename[-4:] == ".gro":
-        return str(filename[:-4] + "." + str(step) + ".gro")
-    elif filename[-13:] == ".pointcharges":
-        return str(filename[:-13] + "." + str(step) + ".pointcharges")
-    else:
-        if len(filename) > 7:
-            if filename[-7:] == ".fort.7":
-                new_filename = str(filename[:-7] + "." + str(step) + ".fort.7")
-                return new_filename
-        for i in range(0, len(filename)):
-            buffer = 0
-            if filename[i] == ".":
-                buffer = i
-        new_filename = str(filename[:buffer] + "." + str(step) + filename[buffer:])
-        return new_filename
-
-
-def make_xyzq(geo, chargevec):
-
-    '''
-    ------------------------------ \\
-    EFFECT: \\
-    --------------- \\
-    XX \\
-    ------------------------------ \\
-    INPUT: \\
-    --------------- \\
-    NONE \\
-    ------------------------------ \\
-    RETURN: \\
-    --------------- \\
-    NONE \\
-    ------------------------------ \\
-    '''
-
-    xyzq=np.zeros((len(chargevec),4))
-    try:
-        xyzq[:,0]=geo[0::3]
-        xyzq[:,1]=geo[1::3]
-        xyzq[:,2]=geo[2::3]
-        xyzq[:,3]=chargevec
-    except:
-        print("Error: Can't make XYZ-charge matrix. Maybe the number of atoms is different in the structure and the topology file ?!")
-    return xyzq
-
-def get_coordinates_linkatoms_angstrom(array_xyzq, list_atoms_qm, list_atoms_m1, list_connectivity_topology, prev_scalefacs) -> list:
+def get_coordinates_linkatoms_angstrom(
+    array_xyzq: np.ndarray,
+    list_atoms_qm: list[int],
+    list_atoms_m1: list[int],
+    list_connectivity_topology: list[list[int]],
+    prev_scalefacs: list[list[float]],
+) -> list[list[float]]:
     '''
     ------------------------------ \\
     EFFECT: \\
@@ -160,10 +75,10 @@ def get_coordinates_linkatoms_angstrom(array_xyzq, list_atoms_qm, list_atoms_m1,
 
     #   Calculate The Linkatom Coordinates
     count = 0
-    for index_m1 in list_atoms_linkpairs:
+    for atom_pair in list_atoms_linkpairs:
         list_coordinates_linkatom = []
-        array_coordinates_atom_qm = array_xyzq[index_m1[0]-1][:3]
-        array_coordinates_atom_m1 = array_xyzq[index_m1[1]-1][:3]
+        array_coordinates_atom_qm = array_xyzq[atom_pair[0]-1][:3]
+        array_coordinates_atom_m1 = array_xyzq[atom_pair[1]-1][:3]
         array_vector_m1_qm = array_coordinates_atom_m1 - array_coordinates_atom_qm
 
         #   Scaling The M1-QM Vector
@@ -178,7 +93,12 @@ def get_coordinates_linkatoms_angstrom(array_xyzq, list_atoms_qm, list_atoms_m1,
 
     return list_coordinates_linkatoms
 
-def filter_xyzq(xyzq, atom_list, coordinates=True, charges=True):
+def filter_xyzq(
+    xyzq: list[list[float]] | np.ndarray,
+    atom_list: list[int],
+    coordinates: bool = True,
+    charges: bool = True,
+) -> np.ndarray:
 
     '''
     ------------------------------ \\
@@ -206,7 +126,7 @@ def filter_xyzq(xyzq, atom_list, coordinates=True, charges=True):
     filtered_information = np.array(filtered_xyzq)[:, begin:end]
     return filtered_information
 
-def normalized_vector(vec):
+def normalized_vector(vec: list[float] | np.ndarray) -> np.ndarray:
 
     '''
     ------------------------------ \\
@@ -222,7 +142,7 @@ def normalized_vector(vec):
     '''
     return np.array(vec) / np.linalg.norm(np.array(vec))
 
-def mask_atoms(list_2d, list_atoms_2keep):
+def mask_atoms(list_2d: np.ndarray, list_atoms_2keep: list[int]) -> np.ndarray:
 
     '''
     ------------------------------ \\

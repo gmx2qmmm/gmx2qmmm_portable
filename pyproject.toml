@@ -7,3 +7,7 @@ minversion = "6.0"
 testpaths = [
     "test",
 ]
+
+[tool.mypy]
+files = ["src/gmx2qmmm"]
+python_version = "3.11"

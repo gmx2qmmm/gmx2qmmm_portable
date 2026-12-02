@@ -10,17 +10,16 @@ __date__ = '2024-09-19'
 #   Imports Of Existing Libraries
 import re
 import os
+import pathlib
 import sys
 import subprocess
 import numpy as np
 
-#   Imports From Existing Libraries
-
-#   Imports Of Custom Libraries
-
 #   Imports From Custom Libraries
-from gmx2qmmm.generators._helper import filter_xyzq, _flatten
-from gmx2qmmm.generators.geometry import read_gmx_structure_header, read_gmx_structure_atoms, read_gmx_box_vectors, write_g96
+from gmx2qmmm.generators._helper import filter_xyzq
+from gmx2qmmm.generators.pcf import GeneratePCF
+from gmx2qmmm.generators.system import SystemInfo
+from gmx2qmmm.generators.topology import GenerateTopology
 
 #   // TODOS & NOTES //
 #   TODO:
@@ -33,7 +32,19 @@ class QM():
     This Class Performs A Singlepoint Calculation
     '''
 
-    def __init__(self, input_dict, class_system, class_topology, class_pcf, work_dir) -> None:
+    # Declared here for type checking only
+    str_inputfile_qm: pathlib.Path
+    header: str
+    additional_input: str
+
+    def __init__(
+        self,
+        input_dict: dict,
+        class_system: SystemInfo,
+        class_topology: GenerateTopology,
+        class_pcf: GeneratePCF,
+        work_dir: pathlib.Path,
+    ) -> None:
         self.dict_input_userparameters = input_dict
         self.system = class_system
         self.class_topology_qmmm = class_topology
@@ -46,7 +57,7 @@ class QM():
     '''
     ------------------------------------
     '''
-    def generate_qm_input(self):
+    def generate_qm_input(self) -> None:
 
         '''
         ------------------------------ \\
@@ -111,7 +122,7 @@ class QM():
         elif self.dict_input_userparameters['qmcommand'] == 'orca':
             pass
 
-    def run_qm_job(self):
+    def run_qm_job(self) -> None:
 
         '''
         ------------------------------ \\
@@ -157,7 +168,7 @@ class QM():
                 #     "WARNING: Had to rename fort.7 file but not the log file. MAKE SURE THAT THE FORT.7 FILE FITS TO THE LOG FILE!\n",
                 # )
 
-    def read_qm_energy(self):
+    def read_qm_energy(self) -> None:
 
         '''
         ------------------------------ \\
@@ -183,24 +194,22 @@ class QM():
                 with open(str(self.str_inputfile_qm) + ".log") as ifile:
                     for line in ifile:
 
-                        match = []
-                        match2 = []
-                        match2 = re.search(
+                        match = re.search(
                             r"\sTD[=(\s]", self.dict_input_userparameters['extra'].upper(), flags=re.MULTILINE
                         )
-                        if not match2:
-                            match2 = re.search(
+                        if not match:
+                            match = re.search(
                                 r"^TD[=(\s]", self.dict_input_userparameters['extra'].upper(), flags=re.MULTILINE
                             )
-                        if not match2:
-                            match2 = re.search(
+                        if not match:
+                            match = re.search(
                                 r"\sTD$", self.dict_input_userparameters['extra'].upper(), flags=re.MULTILINE
                             )
-                        if not match2:
-                            match2 = re.search(
+                        if not match:
+                            match = re.search(
                                 r"^TD$", self.dict_input_userparameters['extra'].upper(), flags=re.MULTILINE
                             )
-                        if not match2:
+                        if not match:
                             match = re.search(
                                 r"^\s*SCF\s*Done:\s*E\(\S+\)\s*\=\s*([-]*\d+\.\d+)",
                                 line,
@@ -244,7 +253,7 @@ class QM():
             pass
 
 
-    def read_qm_forces(self):
+    def read_qm_forces(self) -> None:
 
         '''
         ------------------------------ \\
@@ -363,7 +372,7 @@ class QM():
                     break
 
 
-    def read_pcf_self(self):
+    def read_pcf_self(self) -> None:
 
         '''
         ------------------------------ \\
@@ -395,7 +404,14 @@ class QM():
 
 
 class QM_gaussian(QM):
-    def __init__(self, dict_input_userparameters, class_system, class_topology, class_pcf, work_dir):
+    def __init__(
+        self,
+        dict_input_userparameters: dict,
+        class_system: SystemInfo,
+        class_topology: GenerateTopology,
+        class_pcf: GeneratePCF,
+        work_dir: pathlib.Path,
+    ) -> None:
         self.dict_input_userparameters = dict_input_userparameters
         self.system = class_system
         self.class_topology_qmmm = class_topology
@@ -407,7 +423,7 @@ class QM_gaussian(QM):
 
 
 
-    def generate_filename(self):
+    def generate_filename(self) -> None:
         insert = ""
         oldinsert = ""
         if int(self.system.int_step_current) > 0:
@@ -418,7 +434,7 @@ class QM_gaussian(QM):
         self.chkfile = self.work_dir / str(self.dict_input_userparameters['jobname'] + insert + ".chk")
         self.oldchkfile = self.work_dir / str(self.dict_input_userparameters['jobname'] + oldinsert + ".chk")
 
-    def generate_gaussian_header(self):
+    def generate_gaussian_header(self) -> None:
         self.header = ""
         self.header += "%NPROCSHARED=" + str(self.dict_input_userparameters['cores']) + "\n"
         self.header += "%MEM=" + str(self.dict_input_userparameters['memory']) + "MB\n"
@@ -439,7 +455,7 @@ class QM_gaussian(QM):
         self.header += "\nQM part of step " + str(self.system.int_step_current) + "\n\n"
         self.header += str(int(self.dict_input_userparameters['charge'])) + " " + str(int(self.dict_input_userparameters['multiplicity'])) + "\n"
 
-    def generate_additional_input(self):
+    def generate_additional_input(self) -> None:
         list_info_pcf = []
         self.additional_input = ""
 

@@ -8,18 +8,20 @@ __date__ = '2024-09-25'
 #   // IMPORTS //
 
 #   Imports Of Existing Libraries
+import pathlib
 import re
 import sqlite3
 import numpy as np
 from importlib import resources
 import tempfile
 
-#   Imports From Existing Libraries
-from loguru import logger
-#   Imports Of Custom Libraries
-
 #   Imports From Custom Libraries
-from gmx2qmmm.generators._helper import filter_xyzq, _flatten
+from gmx2qmmm.generators._helper import _flatten
+from gmx2qmmm.generators.pcf import GeneratePCF
+from gmx2qmmm.generators.system import SystemInfo
+from gmx2qmmm.generators.topology import GenerateTopology
+from gmx2qmmm.jobs.mm import MM
+from gmx2qmmm.jobs.qm import QM
 
 
 #   // TODOS & NOTES //
@@ -29,7 +31,17 @@ from gmx2qmmm.generators._helper import filter_xyzq, _flatten
 
 class GeneratorQMMM():
 
-    def __init__(self, input_dict, class_system, class_topology, class_pcf, work_dir, base_dir, class_qm_job, class_mm_job) -> None:
+    def __init__(
+        self,
+        input_dict: dict,
+        class_system: SystemInfo,
+        class_topology: GenerateTopology,
+        class_pcf: GeneratePCF,
+        work_dir: pathlib.Path,
+        base_dir: pathlib.Path,
+        class_qm_job: QM,
+        class_mm_job: MM,
+    ) -> None:
         self.input_dict = input_dict
         self.system = class_system
         self.class_topology_qmmm = class_topology
@@ -39,7 +51,7 @@ class GeneratorQMMM():
         self.class_qm_job = class_qm_job
         self.class_mm_job = class_mm_job
 
-    def get_m2charges(self):
+    def get_m2charges(self) -> None:
         # XX AJ check if this function is necessary
         # XX AJ because of lazyness we have this function in each class in this file! Change that, Alina!
         self.m2charges = []
@@ -51,7 +63,7 @@ class GeneratorQMMM():
             count += 1
             self.m2charges.append(m2chargeline)
 
-    def read_pcffile(self):
+    def read_pcffile(self) -> list[list]:
             # XX AJ because of lazyness we have this function in each class in this file! Change that, Alina!
 
             '''
@@ -70,7 +82,7 @@ class GeneratorQMMM():
             ------------------------------ \\
             '''
 
-            pcf = []
+            pcf: list[list] = []
             with open(self.PCF.pcf_filename) as ifile:
                 for line in ifile:
                     match = re.search(r"^QM", line, flags=re.MULTILINE)
@@ -95,7 +107,7 @@ class GeneratorQMMM():
                         break
             return pcf
 
-    def databasecorrection(self, energy_or_force, cut, distance):
+    def databasecorrection(self, energy_or_force: str, cut: str, distance: float) -> float:
 
         '''
         ------------------------------ \\
@@ -204,7 +216,17 @@ class GeneratorQMMM():
 
 class GeneratorEnergies(GeneratorQMMM):
 
-    def __init__(self, input_dict, class_system, class_topology, class_pcf, work_dir, base_dir, class_qm_job, class_mm_job) -> None:
+    def __init__(
+        self,
+        input_dict: dict,
+        class_system: SystemInfo,
+        class_topology: GenerateTopology,
+        class_pcf: GeneratePCF,
+        work_dir: pathlib.Path,
+        base_dir: pathlib.Path,
+        class_qm_job: QM,
+        class_mm_job: MM,
+    ) -> None:
         self.input_dict = input_dict
         self.system = class_system
         self.class_topology_qmmm = class_topology
@@ -214,7 +236,7 @@ class GeneratorEnergies(GeneratorQMMM):
         self.class_qm_job = class_qm_job
         self.class_mm_job = class_mm_job
 
-    def get_linkcorrenergy(self):
+    def get_linkcorrenergy(self) -> float:
         if self.system.linkcorrlist:
             linkcorrenergy = self.get_linkenergy_au()
         else:
@@ -222,7 +244,7 @@ class GeneratorEnergies(GeneratorQMMM):
         return linkcorrenergy
 
 
-    def get_linkenergy_au(self):
+    def get_linkenergy_au(self) -> float:
         linkenergy = 0.0
         self.get_m2charges() # XX AJ correct
         for element in self.system.linkcorrlist:
@@ -311,7 +333,7 @@ class GeneratorEnergies(GeneratorQMMM):
                     self.system.array_xyzq_current[int(element[1]) - 1][2] / 0.52917721,
                 ]
             v12 = np.array(v1) - np.array(v2)
-            dist = np.linalg.norm(v12)
+            dist = float(np.linalg.norm(v12))
             linkenergy += z1 * z2 / dist
         # now also all atoms in the corrdata list with the mod and linkcorr point charges
         # mod first. mod is charge in pcffile minus m2charge
@@ -332,7 +354,7 @@ class GeneratorEnergies(GeneratorQMMM):
                     ]
                     z1 = float(self.class_qm_job.qm_corrdata[k][2])
                     v12 = np.array(v1) - np.array(curr_mod)
-                    dist = np.linalg.norm(v12)
+                    dist = float(np.linalg.norm(v12))
                     linkenergy += z1 * curr_mod_charge / dist
                 for k in range(0, len(self.system.list_coordinates_linkatoms)):
                     v1 = [
@@ -342,7 +364,7 @@ class GeneratorEnergies(GeneratorQMMM):
                     ]
                     z1 = float(self.class_qm_job.qm_corrdata[k + len(self.system.list_atoms_qm)][2])
                     v12 = np.array(v1) - np.array(curr_mod)
-                    dist = np.linalg.norm(v12)
+                    dist = float(np.linalg.norm(v12))
                     linkenergy += z1 * curr_mod_charge / dist
         # now linkcorr. linkcorr are last m2*2 entries in pcf
         m2count = 0
@@ -362,7 +384,7 @@ class GeneratorEnergies(GeneratorQMMM):
                     ]
                     z1 = float(self.class_qm_job.qm_corrdata[k][2])
                     v12 = np.array(v1) - np.array(curr_mod)
-                    dist = np.linalg.norm(v12)
+                    dist = float(np.linalg.norm(v12))
                     linkenergy += z1 * curr_mod_charge / dist
                 for k in range(0, len(self.system.list_coordinates_linkatoms)):
                     v1 = [
@@ -372,7 +394,7 @@ class GeneratorEnergies(GeneratorQMMM):
                     ]
                     z1 = float(self.class_qm_job.qm_corrdata[k + len(self.system.list_atoms_qm)][2])
                     v12 = np.array(v1) - np.array(curr_mod)
-                    dist = np.linalg.norm(v12)
+                    dist = float(np.linalg.norm(v12))
                     linkenergy += z1 * curr_mod_charge / dist
         # now, add the correction of energy for the link atoms. currently only C-C bond cuts supported.
         for i in range(0, len(self.system.list_coordinates_linkatoms)):
@@ -388,7 +410,7 @@ class GeneratorEnergies(GeneratorQMMM):
                 self.system.array_xyzq_current[int(_flattened[i]) - 1][2] / 0.52917721,
             ]
             v12 = np.array(v2) - np.array(v1)
-            dist = np.linalg.norm(v12)
+            dist = float(np.linalg.norm(v12))
         dist = dist * 0.7409471631
         energycorr = self.databasecorrection("energy", "aminoacid_CACB", dist)
         linkenergy -= energycorr
@@ -397,7 +419,17 @@ class GeneratorEnergies(GeneratorQMMM):
 
 class GeneratorForces(GeneratorQMMM):
 
-    def __init__(self, input_dict, class_system, class_topology, class_pcf, work_dir, base_dir, class_qm_job, class_mm_job) -> None:
+    def __init__(
+        self,
+        input_dict: dict,
+        class_system: SystemInfo,
+        class_topology: GenerateTopology,
+        class_pcf: GeneratePCF,
+        work_dir: pathlib.Path,
+        base_dir: pathlib.Path,
+        class_qm_job: QM,
+        class_mm_job: MM,
+    ) -> None:
         self.input_dict = input_dict
         self.system = class_system
         self.class_topology_qmmm = class_topology
@@ -407,14 +439,15 @@ class GeneratorForces(GeneratorQMMM):
         self.class_qm_job = class_qm_job
         self.class_mm_job = class_mm_job
 
-    def get_linkcorrforces(self):
+    def get_linkcorrforces(self) -> list[list[float]] | float:
+        # TODO: DGA: A function should NOT return objects of different types
         if self.system.linkcorrlist:
-            linkcorrforces = self.get_linkforces_au()
+            linkcorrforces: list[list[float]] | float = self.get_linkforces_au()
         else:
             linkcorrforces = 0.0
         return linkcorrforces
 
-    def get_linkforces_au(self):
+    def get_linkforces_au(self) -> list[list[float]]:
 
         '''
         ------------------------------ \\
@@ -436,7 +469,7 @@ class GeneratorForces(GeneratorQMMM):
         # Force Coulomb: z1*z2*(distance along coord)/(distance between charges)**3
         for element in self.system.array_xyzq_current:  # this is just to count an entry for each atom!
             linkforces.append([0.0, 0.0, 0.0])
-        m2charges = self.get_m2charges()
+        self.get_m2charges()
         for element in self.system.linkcorrlist:
             z1 = 0.0
             v1 = []
@@ -445,7 +478,7 @@ class GeneratorForces(GeneratorQMMM):
                 for i in range(0, len(self.system.list_atoms_m2)):
                     for j in range(0, len(self.system.list_atoms_m2[i])):
                         if int(self.system.list_atoms_m2[i][j]) == int(element[0]):
-                            z1 = float(m2charges[i][j])
+                            z1 = float(self.m2charges[i][j])
                             v1 = [
                                 self.system.array_xyzq_current[int(element[0]) - 1][0] / 0.52917721,
                                 self.system.array_xyzq_current[int(element[0]) - 1][1] / 0.52917721,
@@ -523,7 +556,7 @@ class GeneratorForces(GeneratorQMMM):
                     self.system.array_xyzq_current[int(element[1]) - 1][2] / 0.52917721,
                 ]
             v12 = np.array(v1) - np.array(v2)
-            dist = np.linalg.norm(v12)
+            dist = float(np.linalg.norm(v12))
 
             for i in range(0, 3):
                 linkforces[int(element[0]) - 1][i] += (
@@ -551,7 +584,7 @@ class GeneratorForces(GeneratorQMMM):
                     ]
                     z1 = float(self.class_qm_job.qm_corrdata[k][2])
                     v12 = np.array(v1) - np.array(curr_mod)
-                    dist = np.linalg.norm(v12)
+                    dist = float(np.linalg.norm(v12))
                     for l in range(0, 3):
                         linkforces[int(self.system.list_atoms_qm[k]) - 1][l] += (
                             z1 * curr_mod_charge * v12[l] / (dist * dist * dist)
@@ -567,7 +600,7 @@ class GeneratorForces(GeneratorQMMM):
                     ]
                     z1 = float(self.class_qm_job.qm_corrdata[k + len(self.system.list_atoms_qm)][2])
                     v12 = np.array(v1) - np.array(curr_mod)
-                    dist = np.linalg.norm(v12)
+                    dist = float(np.linalg.norm(v12))
                     for l in range(0, 3):
                         linkforces[int(self.system.list_atoms_m1[k]) - 1][l] += (
                             z1 * curr_mod_charge * v12[l] / (dist * dist * dist)
@@ -592,7 +625,7 @@ class GeneratorForces(GeneratorQMMM):
                     ]
                     z1 = float(self.class_qm_job.qm_corrdata[k][2])
                     v12 = np.array(v1) - np.array(curr_mod)
-                    dist = np.linalg.norm(v12)
+                    dist = float(np.linalg.norm(v12))
                     for l in range(0, 3):
                         linkforces[int(self.system.list_atoms_qm[k]) - 1][l] += (
                             z1 * curr_mod_charge * v12[l] / (dist * dist * dist)
@@ -605,7 +638,7 @@ class GeneratorForces(GeneratorQMMM):
                     ]
                     z1 = float(self.class_qm_job.qm_corrdata[k + len(self.system.list_atoms_qm)][2])
                     v12 = np.array(v1) - np.array(curr_mod)
-                    dist = np.linalg.norm(v12)
+                    dist = float(np.linalg.norm(v12))
                     for l in range(0, 3):
                         linkforces[int(self.system.list_atoms_m1[k]) - 1][l] += (
                             z1 * curr_mod_charge * v12[l] / (dist * dist * dist)
@@ -623,7 +656,7 @@ class GeneratorForces(GeneratorQMMM):
                 self.system.array_xyzq_current[int(_flattened[i]) - 1][2] / 0.52917721,
             ]
             v12 = np.array(v2) - np.array(v1)
-            dist = np.linalg.norm(v12) / 0.71290813568205
+            dist = float(np.linalg.norm(v12)) / 0.71290813568205
             unit_vector_v12 = v12 / np.linalg.norm(v12)
             dist = dist * 0.5282272551
             forcecorr = self.databasecorrection("forces", "aminoacid_CACB", dist)
