@@ -164,14 +164,20 @@ cython_debug/
 # VSCode
 .vscode/
 
-# gmx2qmmm example files (AJ)
+# gmx2qmmm example files
 params.txt
-examples/
+!examples/**/params.txt
 !test/production/test_files/*
 !test/unit/test_files/*
-*/logfile.log*
 !test/optimization_test/test_files/*
-!examples/opt/params.txt
+*/logfile.log*
+
+# Generated files in examples (jobname = example_*)
+examples/**/example_*
+examples/**/logfile.log*
+examples/**/oenergy.txt
+examples/**/oforces.txt
+examples/**/state*.cpt
 
 # pdf files
 *.pdf
