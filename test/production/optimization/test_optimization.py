@@ -95,11 +95,10 @@ def test_optimization(mocker):
     ref_forces = parse_force_values(ref_path / 'oforces.txt')
     assert np.all(np.isclose(forces, ref_forces))
 
-    # oe_file.unlink()
-    # of_file.unlink()
     files_to_delete = [ 'test.pointcharges', 'test.1.pointcharges', 'test.2.pointcharges', 'test.3.pointcharges', 
                         'test.gjf', 'test.1.gjf', 'test.2.gjf', 'test.3.gjf', 
                         'logfile.log',
+                        'oenergy.txt', 'oforces.txt',
                         'test.qmmm.top',
                         'test.boxlarge.g96',
                         'test.mdp',
