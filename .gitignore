@@ -19,7 +19,7 @@ lib64/
 parts/
 sdist/
 var/
-wheels/pc
+wheels/
 share/python-wheels/
 *.egg-info/
 .installed.cfg
@@ -164,12 +164,10 @@ cython_debug/
 # VSCode
 .vscode/
 
-# gmx2qmmm example files
+# gmx2qmmm input files (params.txt is ignored except in examples and test inputs)
 params.txt
 !examples/**/params.txt
-!test/production/test_files/*
-!test/unit/test_files/*
-!test/optimization_test/test_files/*
+!test/**/test_files/params.txt
 */logfile.log*
 
 # Generated files in examples (jobname = example_*)
@@ -178,14 +176,19 @@ examples/**/logfile.log*
 examples/**/oenergy.txt
 examples/**/oforces.txt
 examples/**/state*.cpt
+examples/**/fort.7
+examples/**/*_info.txt
+examples/**/mdout.mdp
+examples/**/#*#
+examples/**/Gau-*
 
 # Temporary test files
+test/unit/generators/test_pcf/test.pointcharges
 test/unit/generators/test_pcf/test.pointcharges.current
 test/unit/generators/test_pcf/test.pointcharges.new
 
 # pdf files
 *.pdf
 
-# Regression test output files
-test/production/test_files/*
-test/unit/generators/test_pcf/test.pointcharges
+# macOS
+.DS_Store
