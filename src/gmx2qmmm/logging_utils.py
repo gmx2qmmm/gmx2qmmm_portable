@@ -8,17 +8,11 @@ __author__ = 'Florian Anders'
 __date__ = '2024-01-09'
 
 #   // IMPORTS //
-
 #   Imports Of Existing Libraries
-import datetime
 import pathlib
 
 #   Imports From Existing Libraries
 import numpy as np
-
-#   Imports From Custom Libraries
-from gmx2qmmm.types import StrPath
-
 
 class Output():
 

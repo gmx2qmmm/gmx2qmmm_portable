@@ -15,8 +15,6 @@ __author__ = "jangoetze"
 __date__ = "$15-May-2018 17:02:17$"  # during a rain storm
 
 import re
-import os
-import sys
 
 from gmx2qmmm.types import StrPath
 
