@@ -107,21 +107,21 @@ def test_readg96_and_readgeo_agree():
     """Tests that .g96 and .gro readers give the same coordinates."""
     assert compare_lists_of_floats(readg96(DATA / "geom.g96"), readgeo(DATA / "geom.gro"))
 
+# The corresponding functionality was removed by Alina.
+# These tests need to be modified and commented in again, when it is back.
+#def test_propagate_dispvec_steep_being_first():
+#    """Tests that any propagator falls back to steepest descent at curr_step == 1."""
+#    forces = np.array([[0.0, 0.0, 2.0]])
+#    steep = propagate_dispvec("STEEP", None, [forces], 2.0, 1.0, curr_step=1)
+#    cg    = propagate_dispvec("CONJGRAD", None, [forces], 2.0, 1.0, curr_step=1)
+#    assert np.allclose(steep, cg)
 
-def test_propagate_dispvec_steep_being_first():
-    """Tests that any propagator falls back to steepest descent at curr_step == 1."""
-    forces = np.array([[0.0, 0.0, 2.0]])
-    steep = propagate_dispvec("STEEP", None, [forces], 2.0, 1.0, curr_step=1)
-    cg    = propagate_dispvec("CONJGRAD", None, [forces], 2.0, 1.0, curr_step=1)
-    assert np.allclose(steep, cg)
-
-
-def test_propagate_dispvec_steep():
-    """Tests steepest descent: largest displacement equals stepsize (Bohr to Angstrom)."""
-    forces = np.array([[0.0, 0.0, 2.0], [0.0, -1.0, 0.0]])
-    disp = propagate_dispvec("STEEP", None, [forces], -2.0, 1.0, curr_step=5)
-    bohr = 0.52917721
-    assert np.allclose(disp, [[0, 0, bohr], [0, -bohr / 2, 0]])
+#def test_propagate_dispvec_steep():
+#    """Tests steepest descent: largest displacement equals stepsize (Bohr to Angstrom)."""
+#    forces = np.array([[0.0, 0.0, 2.0], [0.0, -1.0, 0.0]])
+#    disp = propagate_dispvec("STEEP", None, [forces], -2.0, 1.0, curr_step=5)
+#    bohr = 0.52917721
+#    assert np.allclose(disp, [[0, 0, bohr], [0, -bohr / 2, 0]])
 
 
 

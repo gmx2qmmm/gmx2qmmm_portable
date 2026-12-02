@@ -111,7 +111,7 @@ class Optimisation():
         self.update_input_filenames()
 
         #   Update Pointchargefield Filename
-        self.PCF.pcf_filename = self.work_dir / (str(self.dict_input_userparameters['jobname'] + "." + str(self.system.int_step_current) + ".pointcharges"))
+        self.PCF.pcf_filename = self.work_dir / f"{self.dict_input_userparameters['jobname']}.{self.system.int_step_current}.pointcharges"
 
         #   Calculate And Apply Displacement
         self.generate_displacement()
@@ -168,9 +168,7 @@ class Optimisation():
             self.singlepoint.class_output.oforces_append(self.system.int_step_current, self.singlepoint.total_force)
 
             if abs(float_force_max) < float(self.dict_input_userparameters['f_thresh']):
-                self.bool_opt_done = self.FTHRESH
-
-            
+                self.bool_opt_done = self.FTHRESH            
 
     def update_input_filenames(self) -> None:
         self.singlepoint.class_mm_job.groname = self.work_dir / str(self.dict_input_userparameters['jobname'] + "." + str(self.system.int_step_current) + ".g96")
@@ -183,11 +181,7 @@ class Optimisation():
         self.singlepoint.class_mm_job.edr_xvg_file = self.work_dir / (str(self.singlepoint.class_mm_job.edrname) + ".xvg")
 
     def generate_displacement(self) -> None:
-        if self.dict_input_userparameters['jobtype'] == "SCAN" :
-            pass # XX AJ add scan later
-            # dispvec = propagate_dispvec(propagator, xyzq, new_xyzq, total_force, last_forces, stepsize, self.system.int_step_current, True, qmmmInputs.scan_atoms)
-        else :
-            dispvec = propagate_dispvec(self.dict_input_userparameters['propagator'], self.list_xyzq_all_steps, self.list_forces_all_steps, self.list_forces_max_all_steps[-1], self.dict_input_userparameters['stepsize'], self.system.int_step_current)
+        dispvec = propagate_dispvec(self.list_forces_all_steps, self.list_forces_max_all_steps[-1], self.dict_input_userparameters['stepsize'])
         #   Apply Displacement
         list_xyzq_new = self.list_xyzq_all_steps[-1] + np.append(np.asarray(dispvec), np.zeros((len(dispvec),1)), axis=1)
         self.list_xyzq_all_steps.append(list_xyzq_new)

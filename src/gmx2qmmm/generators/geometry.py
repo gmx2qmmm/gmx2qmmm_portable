@@ -118,106 +118,11 @@ def make_xyzq_io(geo: list[float], chargevec: list[float], outerlist: list[int])
         print("Error: Can't make XYZ-charge matrix. Maybe the number of atoms is different in the structure and the topology file ?!")
     return xyzq
 
-def propagate_dispvec(
-    propagator: str,
-    xyzq: list[np.ndarray] | None,
-    all_forces: list[np.ndarray],
-    float_force_max: float,
-    stepsize: float | str,
-    curr_step: int,
-    scan_flag: bool = False,
-    scan_atoms: list[int] = [],
-) -> np.ndarray | list:
-    # XX AJ xyzq is only used in scan and BFGS, I will only do that later
-    #TODO: DGA: One should return either a list or np.array. Currently it depends on the propagator.
-    dispvec: np.ndarray | list = []
+def propagate_dispvec(all_forces: list[np.ndarray], float_force_max: float, stepsize: float | str) -> np.ndarray:
     total_force=all_forces[-1]
-    # last_forces=all_forces[-2]
-    # if scan_flag :
-    #     scan_type = len(scan_atoms)
-    #     if scan_type == 2 :
-    #         clean_force = scan_adj_force(clean_force, xyzq, scan_atoms, 'R')
-    #         if (propagator == "BFGS") and (len(old_clean_force) > 1):
-    #             old_clean_force = scan_adj_force(old_clean_force, xyzq, scan_atoms, 'R')
 
-    #     elif scan_type == 3 :
-    #         clean_force = scan_adj_force(clean_force, xyzq, scan_atoms, 'A')
-
-    #     elif scan_type == 4 :
-    #         clean_force = scan_adj_force(clean_force, xyzq, scan_atoms, 'B')
-
-    #max_abs_value_index  = np.argmax(np.abs((np.array(total_force)).flatten()))
-    #maxatom = max_abs_value_index // 3
-    #maxcoord = max_abs_value_index % 3
-
-    # logger.info(
-    #     str(
-    #         "Maximum force is "
-    #         + str(float(maxforce))
-    #         + " a.u. at coord "
-    #         + str(int(maxatom) + 1)
-    #         + "/"
-    #         + str(int(maxcoord) + 1)
-    #         + ".\n"
-    #     ),
-    # )
-
-    #   Always Use Steepest Descent For The First Propagation
-    if propagator == "STEEP" or curr_step < 2:
-        # Normalize by max force, scale so the largest component equals stepsize (Bohr), convert Bohr -> Angstrom
-        dispvec = np.array(total_force)*float(stepsize)*0.52917721/abs(float(float_force_max))
-
-    elif propagator == "CONJGRAD" :
-        # logger.info("Propagate with conjugate gradient...\n")
-        # Fletcher-Reeves
-        _flattened = list(_flatten(total_force))
-        corr_fac = np.array(_flattened).dot(np.array(_flattened))
-        # _flattened = list(_flatten(last_forces)) XX AJ I will fix that later
-        corr_fac /= np.array(_flattened).dot(np.array(_flattened))
-
-        corr_length = np.array(total_force)
-        if curr_step > 1:   #0 step for the inital SP
-            corr_length = np.array(total_force) + corr_fac * corr_length
-        displacement = corr_length*float(stepsize)
-        dispvec = displacement.tolist()
-
-        # logger.info(
-        #     str(
-        #         "Effective step at maximum force coord is "
-        #         + str(float(dispvec[maxatom][maxcoord]))
-        #         + " a.u.\n"
-        #     ),
-        # )
-
-    elif propagator == "BFGS":
-        raise NotImplementedError("BFGS propagator is not implemented yet. Use STEEP or CONJGRAD.")
-        # XX AJ will do BFGS in the end
-        # logger.info("Propagate with BFGS method...\n")
-        # coords = np.array(new_xyzq)[:, 0:3]
-        # old_coords = np.array(xyzq)[:, 0:3]
-        # # old_hessian = np.loadtxt("bfgs_hessian.txt")
-        # old_hessian = sp.load_npz('bfgs_hessian.npz')
-        # gradient = np.array(total_force)
-        # old_gradient = np.array(last_forces)
-        # hessian, hesseig, warning_flag = get_approx_hessian(
-        #     coords, old_coords, gradient, old_gradient, old_hessian, logfile
-        # )
-        # # np.savetxt("bfgs_hessian.txt", hessian)
-        # sp.save_npz('bfgs_hessian.npz', hessian)
-
-        # coords = coords.reshape(
-        #     3 * len(coords), 1
-        # )  # reshape coords to use in dot products
-        # gradient = gradient.reshape(
-        #     3 * len(gradient), 1
-        # )  # reshape grad to use in dot products
-
-        # # direc = -sp.linalg.inv(hessian).dot(gradient) #XX CSC
-        # direc = -sp.linalg.spsolve(hessian.tocsc(), sp.csc_matrix(gradient)) #XX CSC
-        # direc = direc.reshape(int(len(coords) / 3), 3)
-        # displacement = np.array(direc)*float(stepsize)
-        # dispvec = displacement.tolist()
-        # dispvec *= 0.052917721
+    # Normalize by max force, scale so the largest component equals stepsize (Bohr), convert Bohr -> Angstrom
+    dispvec = np.array(total_force)*float(stepsize)*0.52917721/abs(float(float_force_max))
     return dispvec
 
 def read_gmx_structure_header(file: StrPath) -> str:
