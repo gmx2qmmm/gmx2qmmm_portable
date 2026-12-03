@@ -3,8 +3,9 @@ name: Python application
 on:
   push:
     branches:
-      - main
+      - master
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -13,33 +14,25 @@ jobs:
   build:
 
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        shell: bash -el {0}
 
     steps:
     - uses: actions/checkout@v4
-    - name: Set up Miniforge with Mamba
-      uses: conda-incubator/setup-miniconda@v3
+    - name: Set up Python 3.11
+      uses: actions/setup-python@v5
       with:
-        miniforge-variant: Miniforge3
-        miniforge-version: latest
-        activate-environment: gmx2qmmm
-        auto-activate-base: false
-        use-mamba: true
+        python-version: "3.11"
+        cache: pip
     - name: Install dependencies
       run: |
-        mamba env update -n gmx2qmmm --file env.yaml --prune
-        conda run -n gmx2qmmm python -m pip install --upgrade pip
-        conda run -n gmx2qmmm python -m pip install -e ".[test]"
-        conda run -n gmx2qmmm python -c "import gmx2qmmm; print(gmx2qmmm.__version__)"
+        python -m pip install --upgrade pip
+        python -m pip install ".[test]"
     - name: Lint with flake8
       run: |
-        conda run -n gmx2qmmm python -m pip install flake8
+        python -m pip install flake8
         # stop the build if there are Python syntax errors or undefined names
-        conda run -n gmx2qmmm python -m flake8 . --count --select=E9,F63,F7,F82 --show-source --statistics
+        python -m flake8 . --count --select=E9,F63,F7,F82 --show-source --statistics
         # exit-zero treats all errors as warnings. The GitHub editor is 127 chars wide
-        conda run -n gmx2qmmm python -m flake8 . --count --exit-zero --max-complexity=10 --max-line-length=127 --statistics
+        python -m flake8 . --count --exit-zero --max-complexity=10 --max-line-length=127 --statistics
     - name: Test with pytest
       run: |
-        conda run -n gmx2qmmm python -m pytest
+        python -m pytest
