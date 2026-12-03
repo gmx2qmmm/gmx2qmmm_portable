@@ -5,6 +5,8 @@ includeprio=0
 jobtype=opt
 jobname=test
 
+gmxtop_path=test/production
+
 qmcommand=g16
 charge=1
 

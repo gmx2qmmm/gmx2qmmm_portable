@@ -183,7 +183,7 @@ class App:
             if gmx_path is None:
                 raise ValueError(
                     f"Could not find {gmxcmd!r} in PATH.\n"
-                    "Please provide the path to the GROMACS executables"
+                    "Please provide the path to the GROMACS executables "
                     "and/or bin/top paths in the parameters."
                     )
 
