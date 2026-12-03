@@ -2,12 +2,11 @@
 includeprio=0
 
 # PARAMETERS
-jobtype=singlepoint
+jobtype=opt
 jobname=test
 
 gmxtop_path=test/production
-gmxcmd=gmx
-gmxpath=/trinity/shared/easybuild/software/GROMACS/2019.4-foss-2019a/bin/
+
 qmcommand=g16
 charge=1
 
@@ -41,6 +40,6 @@ forcefield=amberGS
 
 # optimization
 f_thresh=0
-maxcycle=1000
+maxcycle=2
 propagator=STEEP
 stepsize=1
