@@ -11,6 +11,9 @@ def test_singlepoint(mocker):
     work_dir = current_path / 'test_files'
     ref_path = Path(__file__).resolve().parent / 'ref_output'
     
+    # GROMACS is not needed: the path is a fake 
+    mocker.patch('gmx2qmmm.app.shutil.which', return_value='/usr/bin/gmx')
+
     # Create App instance
     app = App(parameters=str(work_dir / 'params.txt'), work_dir=str(work_dir))
 

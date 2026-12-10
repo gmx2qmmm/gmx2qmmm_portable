@@ -3,11 +3,11 @@ includeprio=0
 
 # PARAMETERS
 jobtype=singlepoint
-jobname=test
+jobname=example_sp
 
-gmxtop_path=/trinity/shared/easybuild/software/GROMACS/2019.4-foss-2019a/share/gromacs/top/
+gmxtop_path=
 gmxcmd=gmx
-gmxpath=/trinity/shared/easybuild/software/GROMACS/2019.4-foss-2019a/bin/
+gmxpath=
 qmcommand=g16
 charge=1
 
