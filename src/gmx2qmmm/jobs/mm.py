@@ -46,13 +46,13 @@ class MM():
         #   Initialize Gromacs Input
         self.string_structure_gmx_header = read_gmx_structure_header(self.work_dir / self.input_dict['coordinatefile'])
         self.list_structure_gmx_atoms = read_gmx_structure_atoms(self.work_dir / self.input_dict['coordinatefile'])
-        self.list_box_vectors_initial = read_gmx_box_vectors(self.work_dir / self.input_dict['coordinatefile'])
+        self.list_box_vectors = read_gmx_box_vectors(self.work_dir / self.input_dict['coordinatefile'])
+        if 2 * max(float(self.input_dict['rcoulomb']), float(self.input_dict['rvdw'])) >= min(self.list_box_vectors):
+            raise ValueError("Smallest box vector must be larger than 2 *  rcoulomb/rvdw.")
 
         #   Calculate The Maximum Eucledian Distance Between Any Two Atoms And Get New Box Vectors
         array_coordinates_all = self.system.array_xyzq_current[:,:3]
         self.float_distance_max = np.max(np.linalg.norm(array_coordinates_all[np.newaxis, :, :] - array_coordinates_all[:, np.newaxis, :], axis=-1))
-        # self.list_box_vectors_large = (np.array(self.list_box_vectors_initial) + 10.0 * self.float_distance_max).tolist()
-        self.list_box_vectors_large = self.list_box_vectors_initial
 
         #   Initialize Gromacs Filenames
         self.mdpname = self.work_dir / (self.input_dict['jobname'] + ".mdp")
@@ -85,7 +85,7 @@ class MM():
         ------------------------------ \\
         '''
 
-        write_g96(self.groname, self.string_structure_gmx_header, self.list_structure_gmx_atoms, self.system.array_xyzq_current, self.list_box_vectors_large)
+        write_g96(self.groname, self.string_structure_gmx_header, self.list_structure_gmx_atoms, self.system.array_xyzq_current, self.list_box_vectors)
 
         self.prefix =  self.input_dict['gmxpath'] + self.input_dict['gmxcmd']
 
